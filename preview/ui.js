@@ -6,6 +6,7 @@ import { interaction } from './interaction.js'
 import { newPlayer } from './player.js'
 import { keyframes, view } from './views.js'
 import cards from './stills.json'
+import { localizeCatalog } from './fa.js'
 import clips from '../library/catalog.json'
 import objects from '../library/objects.json'
 import { unpack, motions } from '../retarget/glb.js'
@@ -148,17 +149,17 @@ function setupImports(play, choose) {
   })
   click('export', () => {
     const m = play.lookup.get(state.id),
-      side = state.hand === 'l' ? 'left' : 'right'
+      side = state.hand === 'l' ? 'دست چپ' : 'دست راست'
     modal(
       'خروجی گرفتن از حرکت',
       '<p>' +
         m.label +
         ' · ' +
         side +
-        ' hand · 60 frames per second</p>' +
+        ' · ۶۰ فریم بر ثانیه</p>' +
         '<div class="field"><label for="destination">اسکلت</label><button id="destination" type="button"></button></div>' +
         '<div class="field"><label for="format">قالب</label><button id="format" type="button"></button></div>' +
-        '<label id="layerOption"><input type="checkbox" id="wristOption">Include wrist motion</label><p id="advice"></p><p class="error" id="failed" role="alert"></p><div class="submit"><button id="save" class="accent">' +
+        '<label id="layerOption"><input type="checkbox" id="wristOption">افزودن حرکت مچ</label><p id="advice"></p><p class="error" id="failed" role="alert"></p><div class="submit"><button id="save" class="accent">' +
         icon('save') +
         'دانلود</button></div>'
     )
@@ -187,7 +188,7 @@ function setupImports(play, choose) {
       by('layerOption').hidden = guide || staged
       by('advice').textContent = staged
         ? 'شامل حرکت ساعد، مچ و انگشتان تنظیم‌شده است.' +
-          (objects[m.id] || m.parts ? ' The props move with the grip.' : '') +
+          (objects[m.id] || m.parts ? ' اشیا همراه با گرفتن دست حرکت می‌کنند.' : '') +
           (pairable(m) ? ' هر دو دست هم‌زمان حرکت می‌کنند.' : '')
         : guide
           ? 'هر حرکت شامل نشانگر فریم، حالت‌های شروع و پایان سازگار و ابعاد شیء است.'
@@ -240,6 +241,7 @@ export async function boot(bytes) {
   const canvas = by('stage'),
     port = by('viewport')
   const stage = createStage(canvas, { shadows: narrow.matches ? 1024 : 2048 })
+  localizeCatalog(clips)
   const play = await newPlayer(stage, bytes, clips, objects)
   const finish = surfaceFinish(stage.studio, play.actors)
   const x = play.state
@@ -300,8 +302,8 @@ export async function boot(bytes) {
   function markers() {
     const last = m.frames - 1
     by('markers').replaceChildren()
-    jumps.options(m.events.map((e) => [String(e.frame), e.label, 'Frame ' + e.frame]))
-    by('description').textContent = m.events.map((e) => e.label + ' at frame ' + e.frame).join('. ') + '.'
+    jumps.options(m.events.map((e) => [String(e.frame), e.label, 'فریم ' + e.frame]))
+    by('description').textContent = m.events.map((e) => e.label + ' در فریم ' + e.frame).join('. ') + '.'
     for (const e of m.events) {
       const b = document.createElement('button')
       b.dataset.f = e.frame
@@ -369,14 +371,14 @@ export async function boot(bytes) {
     if (!preserve) x.frame = keyframes[id] ?? round(m.frames * 0.44)
     x.pair = pairable(m)
     by('family').textContent = m.parts
-      ? 'Climbing  /  Sequence'
+      ? 'صخره‌نوردی / توالی حرکتی'
       : faGroup(m.group) +
         '  /  ' +
         String(clips.takes.filter((k) => k.group === m.group).indexOf(m) + 1).padStart(2, '0')
     by('title').textContent = m.label
     by('note').textContent = m.description
     by('time').max = m.frames - 1
-    by('source').textContent = frameLabel(m.frames - 1) + ' · 60 fps'
+    by('source').textContent = frameLabel(m.frames - 1) + ' · ۶۰ فریم بر ثانیه'
     buttons.get(old)?.removeAttribute('aria-current')
     buttons.get(id)?.setAttribute('aria-current', 'true')
     controls()
@@ -449,7 +451,7 @@ export async function boot(bytes) {
           c.label +
           '<em>' +
           frameLabel(c.frames - 1) +
-          (c.loop ? ' · چرخه' : pairable(c) ? ' · Pair' : '') +
+          (c.loop ? ' · چرخه' : pairable(c) ? ' · دو دست' : '') +
           '</em></span>'
         b.dataset.key = c.id
         buttons.set(c.id, b)
@@ -460,7 +462,7 @@ export async function boot(bytes) {
     results.replaceChildren(content)
     if (!buttons.size)
       results.innerHTML = '<div class="empty">موردی پیدا نشد. حرکت، شیء یا دسته دیگری جست‌وجو کنید.</div>'
-    by('count').textContent = buttons.size + (buttons.size === 1 ? ' result' : ' results')
+    by('count').textContent = new Intl.NumberFormat('fa-IR').format(buttons.size) + ' حرکت'
     results.scrollTop = 0
   }
   on('category', 'change', list)

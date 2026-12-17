@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0.0",
+  "FriendlyName": "Handcraft",
+  "Category": "Animation",
+  "Description": "A reference pair of hands with 60 fps wrist and finger animations",
+  "CreatedBy": "Kevin Ngo",
+  "CanContainContent": true,
+  "EnabledByDefault": false,
+  "Installed": false
+}

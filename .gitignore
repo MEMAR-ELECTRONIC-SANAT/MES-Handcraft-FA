@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.work/
+__pycache__/
+*.pyc
+*.blend[0-9]
+.DS_Store
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.idea/
+*.sln
+*.xcodeproj/
+*.xcworkspace/

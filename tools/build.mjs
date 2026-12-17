@@ -1,0 +1,65 @@
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { rolldown } from 'rolldown'
+
+process.chdir(fileURLToPath(new URL('../', import.meta.url)))
+const build = await rolldown({ input: 'preview/ui.js', platform: 'browser' })
+const {
+  output: [out]
+} = await build.generate({
+  format: 'iife',
+  name: 'Handcraft',
+  minify: true,
+  comments: { legal: false },
+  codeSplitting: false
+})
+await build.close()
+const read = (p) => fs.readFileSync('preview/' + p, 'utf8')
+const icon = 'data:image/svg+xml;base64,' + Buffer.from(read('art.svg')).toString('base64')
+const data = fs.readFileSync('library/hands.glb').toString('base64')
+const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171a20">
+<meta name="description" content="Explore, retarget and export 64 independent hand motions, from a fingertip tap to a climbing recovery.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; connect-src blob: data:; worker-src blob:">
+<link rel="icon" type="image/svg+xml" href="${icon}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Handcraft">
+<meta property="og:description" content="Explore 64 hand animations in 3D. Fit your rig and export finger and wrist motion.">
+<meta property="og:image" content="https://kevintngo.github.io/handcraft/cover.jpg">
+<meta property="og:image:alt" content="A porcelain hand with flexible graphite joints curls around a bronze ring.">
+<meta property="og:url" content="https://kevintngo.github.io/handcraft/">
+<meta name="twitter:card" content="summary_large_image">
+<title>Handcraft · Hand animation library</title>
+<style>${read('theme.css')}</style>
+</head>
+<body>
+${read('body.html').replaceAll('__ICON__', icon)}
+<template id="credits">${fs.readFileSync('LICENSE', 'utf8')}
+${fs.readFileSync('NOTICE', 'utf8')}</template>
+<noscript>Enable JavaScript to view the hand animations.</noscript>
+<script>${out.code.replace(/<\/script/gi, '<\\/script')}</script>
+<script>
+(async()=>{
+  try {
+    const data='${data}'
+    const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+    await Handcraft.boot(bytes)
+  } catch(e) {
+    console.error(e)
+    const m=document.getElementById('message')
+    m.hidden=false
+    m.textContent='The 3D preview needs a browser with WebGL 2 enabled. '+e.message
+  }
+})()
+</script>
+</body>
+</html>`
+const dest = 'dist/index.html'
+fs.mkdirSync('dist', { recursive: true })
+fs.copyFileSync('preview/cover.jpg', 'dist/cover.jpg')
+fs.writeFileSync(dest, html)
+console.log(dest, (Buffer.byteLength(html) / 1048576).toFixed(1) + ' MiB')

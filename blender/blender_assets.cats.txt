@@ -1,0 +1,18 @@
+VERSION 1
+
+f23a3524-d232-5479-acaf-9bdb89bf4d01:Handcraft/Climbing/Fingers:Handcraft-Climbing-Fingers
+a506fc65-ffb4-5502-93f8-37a048bc4b11:Handcraft/Climbing/Wrist:Handcraft-Climbing-Wrist
+9be76e1f-8203-5162-867b-958a0b22e01f:Handcraft/Dexterity/Fingers:Handcraft-Dexterity-Fingers
+a448abea-6c97-517b-8599-dd2ba27960d4:Handcraft/Dexterity/Wrist:Handcraft-Dexterity-Wrist
+d06ab5ce-05ed-52e0-a6eb-0b8b6055036c:Handcraft/Exchange/Fingers:Handcraft-Exchange-Fingers
+69b17eb3-505e-5f3e-96eb-713b816022af:Handcraft/Exchange/Wrist:Handcraft-Exchange-Wrist
+532c75de-cfd7-5e40-93b5-4aab5b4bbe2a:Handcraft/Grips/Fingers:Handcraft-Grips-Fingers
+e56bb03d-f975-5c46-a87a-1d89ccc69283:Handcraft/Grips/Wrist:Handcraft-Grips-Wrist
+5c802118-35bc-575d-98b5-6ce6ae383131:Handcraft/Manipulation/Fingers:Handcraft-Manipulation-Fingers
+e42cd39f-d91b-5cdc-ae0e-f6572a28f036:Handcraft/Manipulation/Wrist:Handcraft-Manipulation-Wrist
+2c1dc6ad-8324-51fd-95da-bd610c3e5fc2:Handcraft/Presence/Fingers:Handcraft-Presence-Fingers
+6ebdb080-7159-5d5c-98f2-f77e6b62d41d:Handcraft/Presence/Wrist:Handcraft-Presence-Wrist
+4619d3e5-3f69-5321-a17a-299b2375bddc:Handcraft/Signals/Fingers:Handcraft-Signals-Fingers
+d8865db1-ffdc-5e3c-b481-f0e2e0ce0ff8:Handcraft/Signals/Wrist:Handcraft-Signals-Wrist
+985e20e0-cd5a-5806-a460-2c12dc5c46c4:Handcraft/Touch/Fingers:Handcraft-Touch-Fingers
+0c528ab0-dbd1-5f62-89af-3720c0614ded:Handcraft/Touch/Wrist:Handcraft-Touch-Wrist

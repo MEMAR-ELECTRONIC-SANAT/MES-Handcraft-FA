@@ -149,7 +149,7 @@ function paintGlove(gl, bank, rig) {
     node.frustumCulled = false
     total += select.length / 3
   })
-  if (!total) throw Error('No weighted hand surface found. Try a skinned GLB including its mesh.')
+  if (!total) throw Error('سطح دستِ دارای وزن استخوان‌بندی پیدا نشد. فایل GLB اسکلت‌بندی‌شده همراه با مش دست را انتخاب کنید.')
   const model = new T.Group()
   model.add(gl.scene)
   model.scale.setScalar(height)

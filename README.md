@@ -70,6 +70,24 @@ Handcraft مجموعه‌ای از **۶۴ حرکت دست با نرخ ۶۰ FPS**
 | [.github/workflows](.github/workflows/) | گردش‌کارهای CI و انتشار GitHub Pages |
 | [Images/GitHub-Assets](Images/GitHub-Assets/) | دارایی‌های گرافیکی و هویت بصری MES در مستندات |
 
+
+## دارایی‌های گرافیکی MES
+
+تمام تصاویر SVG استفاده‌شده در این README اکنون در خود مخزن قرار دارند؛ بنابراین نمایش آن‌ها به لینک مخزن دیگری وابسته نیست. مسیر محلی دارایی‌ها:
+
+**[Images/GitHub-Assets/](Images/GitHub-Assets/)** · [مشاهده مجموعه اصلی در MES-forma](https://github.com/MEMAR-ELECTRONIC-SANAT/MES-forma/tree/main/Images/GitHub-Assets)
+
+| فایل | کاربرد |
+|---|---|
+| [MES-Divider.svg](Images/GitHub-Assets/MES-Divider.svg) | جداکننده گرافیکی |
+| [MES-Hero-Banner.svg](Images/GitHub-Assets/MES-Hero-Banner.svg) | بنر هویت بصری MES |
+| [MES-Project-Card.svg](Images/GitHub-Assets/MES-Project-Card.svg) | کارت معرفی پروژه |
+| [MES-Section-Header.svg](Images/GitHub-Assets/MES-Section-Header.svg) | سربرگ بخش‌ها |
+| [MES-Status-Strip.svg](Images/GitHub-Assets/MES-Status-Strip.svg) | نوار معرفی و وضعیت |
+| [MES-Thank-You-Footer.svg](Images/GitHub-Assets/MES-Thank-You-Footer.svg) | گرافیک پایانی README |
+| [MES_Animated_Logo_640x480.svg](Images/GitHub-Assets/MES_Animated_Logo_640x480.svg) | لوگوی متحرک MES |
+| [README دارایی‌ها](Images/GitHub-Assets/README.md) | معرفی مجموعه گرافیکی |
+
 ## ساختار کلی مخزن
 
 ```text

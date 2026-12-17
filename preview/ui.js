@@ -240,7 +240,7 @@ export async function boot(bytes) {
   const canvas = by('stage'),
     port = by('viewport')
   const stage = createStage(canvas, { shadows: narrow.matches ? 1024 : 2048 })
-  const play = await newپخشer(stage, bytes, clips, objects)
+  const play = await newPlayer(stage, bytes, clips, objects)
   const finish = surfaceFinish(stage.studio, play.actors)
   const x = play.state
   let m,

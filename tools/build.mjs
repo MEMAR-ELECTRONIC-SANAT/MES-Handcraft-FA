@@ -18,20 +18,20 @@ const read = (p) => fs.readFileSync('preview/' + p, 'utf8')
 const icon = 'data:image/svg+xml;base64,' + Buffer.from(read('art.svg')).toString('base64')
 const data = fs.readFileSync('library/hands.glb').toString('base64')
 const html = `<!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171a20">
-<meta name="description" content="Explore, retarget and export 64 independent hand motions, from a fingertip tap to a climbing recovery.">
+<meta name="description" content="۶۴ حرکت مستقل دست را به‌صورت سه‌بعدی مشاهده کنید، با ریگ خود تطبیق دهید و خروجی بگیرید.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src blob: data:; worker-src blob:">
-<link rel="canonical" href="https://kevintngo.github.io/handcraft/">
+<link rel="canonical" href="https://memar-electronic-sanat.github.io/MES-Handcraft-FA/">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Handcraft">
-<meta property="og:title" content="Handcraft · Hand animation library">
+<meta property="og:title" content="هندکرفت | کتابخانه انیمیشن دست - MES">
 <meta property="og:description" content="Explore 64 hand animations in 3D. Fit your rig and export finger and wrist motion.">
 <meta property="og:image" content="https://kevintngo.github.io/handcraft/cover.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -44,14 +44,14 @@ const html = `<!doctype html>
 <meta name="twitter:description" content="Explore 64 hand animations in 3D. Fit your rig and export finger and wrist motion.">
 <meta name="twitter:image" content="https://kevintngo.github.io/handcraft/cover.jpg">
 <meta name="twitter:image:alt" content="A porcelain hand with flexible graphite joints curls around a bronze ring.">
-<title>Handcraft · Hand animation library</title>
+<title>هندکرفت | کتابخانه انیمیشن دست - MES</title>
 <style>${read('theme.css')}</style>
 </head>
 <body>
 ${read('body.html').replaceAll('__ICON__', icon)}
 <template id="credits">${fs.readFileSync('LICENSE', 'utf8')}
 ${fs.readFileSync('NOTICE', 'utf8')}</template>
-<noscript>Enable JavaScript to view the hand animations.</noscript>
+<noscript>برای مشاهده انیمیشن‌های دست، JavaScript را در مرورگر فعال کنید.</noscript>
 <script>${out.code.replace(/<\/script/gi, '<\\/script')}</script>
 <script>
 (async()=>{
@@ -63,7 +63,7 @@ ${fs.readFileSync('NOTICE', 'utf8')}</template>
     console.error(e)
     const m=document.getElementById('message')
     m.hidden=false
-    m.textContent='The 3D preview needs a browser with WebGL 2 enabled. '+e.message
+    m.textContent='برای نمایش پیش‌نمایش سه‌بعدی، مرورگری با پشتیبانی فعال WebGL 2 لازم است. '+e.message
   }
 })()
 </script>

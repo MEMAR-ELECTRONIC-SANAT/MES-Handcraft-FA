@@ -16,7 +16,6 @@ const {
 await build.close()
 const read = (p) => fs.readFileSync('preview/' + p, 'utf8')
 const icon = 'data:image/svg+xml;base64,' + Buffer.from(read('art.svg')).toString('base64')
-const data = fs.readFileSync('library/hands.glb').toString('base64')
 const html = `<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -24,7 +23,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171a20">
 <meta name="description" content="۶۴ حرکت مستقل دست را به‌صورت سه‌بعدی مشاهده کنید، با ریگ خود تطبیق دهید و خروجی بگیرید.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src blob: data:; worker-src blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src blob:">
 <link rel="canonical" href="https://memar-electronic-sanat.github.io/MES-Handcraft-FA/">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any">
@@ -56,9 +55,14 @@ ${fs.readFileSync('NOTICE', 'utf8')}</template>
 <script>
 (async()=>{
   try {
-    const data='${data}'
-    const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+    const message=document.getElementById('message')
+    message.hidden=false
+    message.textContent='در حال دریافت مدل سه‌بعدی دست‌ها…'
+    const response=await fetch('./hands.glb',{cache:'force-cache'})
+    if(!response.ok) throw new Error('دریافت مدل سه‌بعدی ناموفق بود: '+response.status)
+    const bytes=new Uint8Array(await response.arrayBuffer())
     await Handcraft.boot(bytes)
+    message.hidden=true
   } catch(e) {
     console.error(e)
     const m=document.getElementById('message')
@@ -74,5 +78,6 @@ fs.mkdirSync('dist', { recursive: true })
 for (const file of ['cover.jpg', 'favicon.ico', 'apple-touch-icon.png'])
   fs.copyFileSync('preview/' + file, 'dist/' + file)
 fs.copyFileSync('preview/art.svg', 'dist/favicon.svg')
+fs.copyFileSync('library/hands.glb', 'dist/hands.glb')
 fs.writeFileSync(dest, html)
 console.log(dest, (Buffer.byteLength(html) / 1048576).toFixed(1) + ' MiB')

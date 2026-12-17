@@ -38,8 +38,7 @@ body {
   min-height: 615px;
 }
 button,
-input,
-select {
+input {
   font: inherit;
   color: inherit;
   background: none;
@@ -48,8 +47,7 @@ select {
   padding: 0;
   min-width: 0;
 }
-button,
-select {
+button {
   cursor: pointer;
 }
 button {
@@ -75,8 +73,7 @@ button:disabled {
   cursor: not-allowed;
 }
 button:focus-visible,
-input:focus-visible,
-select:focus-visible {
+input:focus-visible {
   outline: 2px solid var(--orange);
 }
 button.accent,
@@ -117,8 +114,7 @@ header,
 .segments,
 .views,
 .layers,
-.query,
-.group {
+.query {
   display: flex;
   align-items: center;
 }
@@ -176,8 +172,7 @@ main {
   gap: 11px;
   flex-direction: column;
 }
-.query,
-.group {
+.query {
   width: 100%;
   height: 38px;
   position: relative;
@@ -208,22 +203,6 @@ main {
 }
 .query input::placeholder {
   color: #979ba2;
-}
-.group i {
-  position: absolute;
-  right: 9px;
-  pointer-events: none;
-}
-.group select,
-dialog select {
-  width: 100%;
-  height: 100%;
-  font-size: 14px;
-  border: 1px solid #747b83;
-  background: #212429;
-  appearance: none;
-  font-weight: 500;
-  padding: 0 11px;
 }
 #takes {
   overflow-y: auto;
@@ -538,8 +517,7 @@ dialog .field {
   display: block;
   margin: 15px 0;
 }
-dialog input[type='file'],
-dialog select {
+dialog input[type='file'] {
   display: block;
   font-size: 14px;
   background: #121417;
@@ -550,9 +528,6 @@ dialog select {
 }
 dialog input[type='file'] {
   padding: 10px;
-}
-dialog select {
-  appearance: auto;
 }
 dialog label {
   display: block;
@@ -796,16 +771,6 @@ dialog li {
 .compact #time {
   top: 52px;
 }
-#events {
-  background: #1e2228;
-  border: 1px solid #808894;
-  height: 33px;
-  position: absolute;
-  top: 10px;
-  font-size: 14px;
-  padding: 0 9px;
-  max-width: 100%;
-}
 #repeat[aria-pressed='true'] {
   box-shadow: inset 0 -2px currentColor;
 }
@@ -901,8 +866,7 @@ dialog .submit {
   #library.open {
     max-height: 100dvh;
   }
-  .query input,
-  .group select {
+  .query input {
     font-size: 16px;
   }
 }
@@ -1109,4 +1073,202 @@ dialog .submit {
   .check[aria-pressed='true']:before {
     background: Highlight;
   }
+}
+
+button.choice {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #757d88;
+  color: #f3f4f5;
+  background: #1c2026;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 505;
+}
+button.choice span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.choice i {
+  width: 9px;
+  height: 9px;
+  margin: -4px 3px 0 5px;
+  flex: none;
+  transform: rotate(45deg);
+  border-right: 1.8px solid currentColor;
+  border-bottom: 1.8px solid currentColor;
+  color: #c4cbd4;
+}
+button.choice:not(:disabled):hover {
+  background: #272c33;
+  border-color: #a5abb2;
+}
+button.choice[aria-expanded='true'],
+button.choice[aria-expanded='true']:hover {
+  background: #242328;
+  border-color: var(--orange);
+  box-shadow: inset 0 -1px var(--orange);
+}
+button.choice[aria-expanded='true'] i {
+  transform: rotate(225deg);
+  margin-top: 4px;
+  color: var(--orange);
+}
+button.choice small:empty {
+  display: none;
+}
+#events.choice {
+  min-height: 36px;
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: min(100%, 286px);
+}
+dialog .field label {
+  font-size: 14px;
+  font-weight: 510;
+  margin: 0 0 7px;
+  min-height: 0;
+}
+dialog .choice {
+  background: #111419;
+}
+.menu {
+  position: fixed;
+  inset: auto;
+  z-index: 30;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #747b85;
+  background: #1b1e23;
+  color: #f3f4f6;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 475;
+  text-align: left;
+  box-shadow:
+    0 17px 42px #0008,
+    0 4px 11px #0004;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #858e98 #1b1e23;
+  scrollbar-width: thin;
+  user-select: none;
+}
+.menu [role='option'] {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  min-height: 41px;
+  cursor: pointer;
+}
+.menu [role='option'] span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.menu small,
+.choice small {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #b8bfc9;
+  white-space: nowrap;
+  font-weight: 460;
+}
+.menu [role='option']::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  flex: none;
+  border: solid transparent;
+  border-width: 0 2px 2px 0;
+  margin: 0 5px 3px 4px;
+  transform: rotate(43deg);
+}
+#category-options [role='option']:first-child {
+  margin-bottom: 5px;
+}
+#category-options [role='option']:first-child:before {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 8px;
+  right: 8px;
+  border-bottom: 1px solid #414751;
+}
+.menu [aria-selected='true'] {
+  color: #ffac82;
+  background: #372923;
+  font-weight: 570;
+}
+.menu [aria-selected='true'] small {
+  color: #f9c09e;
+}
+.menu [aria-selected='true']::after {
+  border-color: currentColor;
+}
+.menu .highlight {
+  box-shadow: inset 3px 0 var(--orange);
+  background: #323944;
+}
+.menu .highlight[aria-selected='true'] {
+  background: #422f26;
+}
+@media (hover: hover) {
+  .menu [role='option']:hover {
+    background: #363c45;
+    color: white;
+  }
+  .menu [aria-selected='true']:hover {
+    background: #493127;
+    color: #ffbd9b;
+  }
+}
+@media (pointer: coarse) {
+  .menu [role='option'],
+  button.choice {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .menu .highlight {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .menu [aria-selected='true'] {
+    color: Highlight;
+  }
+}
+
+button.choice,
+.menu [role='option'] {
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+dialog button.choice span {
+  white-space: normal;
+  overflow: visible;
+  padding-block: 7px;
+}
+dialog input[type='file']::file-selector-button {
+  background: #2c323b;
+  color: #f3f4f5;
+  border: 1px solid #7d8691;
+  border-radius: 0;
+  font: inherit;
+  margin-right: 10px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+dialog input[type='file']::file-selector-button:hover {
+  background: #38414c;
 }

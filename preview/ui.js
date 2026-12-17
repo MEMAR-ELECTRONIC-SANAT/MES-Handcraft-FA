@@ -1,3 +1,4 @@
+import { menu, dismissMenu } from './choice.js'
 import { finishStage } from './finish.js'
 import { createStage, T, v } from './studio.js'
 import { newPlayer } from './player.js'
@@ -24,7 +25,6 @@ const icons = {
   save: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   rig: 'M12 4 4 9v9l8 4 8-4V9zM4 9l8 4 8-4m-8 4v9M12 4v-2M4 18l-2 1m18-1 2 1',
   search: 'M17 10.5a6.75 6.75 0 1 1-13.5 0A6.75 6.75 0 1 1 17 10.5zM15.5 15.5 21 21',
-  down: 'm6 9 6 6 6-6',
   reset: 'M4 10a8 8 0 1 1 .9 6M4 4v6h6',
   full: 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
   repeat:
@@ -153,15 +153,26 @@ function setupImports(play, choose) {
         ' · ' +
         side +
         ' hand · 60 frames per second</p>' +
-        '<label class="field">Skeleton<select id="destination"><option value="reference">Reference hands</option>' +
-        (play.custom() ? '<option value="custom">My character</option>' : '') +
-        '</select></label>' +
-        '<label class="field">Format<select id="format"><option value="clip">Current clip · GLB</option><option value="keys">Local rotations and timing · JSON</option><option value="all">All 64 clips for this hand · GLB</option><option value="catalog">Motion catalog · JSON</option></select></label>' +
+        '<div class="field"><label for="destination">Skeleton</label><button id="destination" type="button"></button></div>' +
+        '<div class="field"><label for="format">Format</label><button id="format" type="button"></button></div>' +
         '<label id="layerOption"><input type="checkbox" id="wristOption">Include wrist motion</label><p id="advice"></p><p class="error" id="failed" role="alert"></p><div class="submit"><button id="save" class="accent">' +
         icon('save') +
         'Download</button></div>'
     )
-    by('destination').value = state.showTarget ? 'custom' : 'reference'
+    const rigs = [['reference', 'Reference hands']]
+    if (play.custom()) rigs.push(['custom', 'My character'])
+    menu(by('destination'), 'Skeleton', rigs, state.showTarget ? 'custom' : 'reference')
+    menu(
+      by('format'),
+      'Format',
+      [
+        ['clip', 'Current clip', '.glb'],
+        ['keys', 'Local rotations and timing', '.json'],
+        ['all', 'All 64 clips for this hand', '.glb'],
+        ['catalog', 'Motion catalog', '.json']
+      ],
+      'clip'
+    )
     function guidance() {
       const guide = by('format').value === 'catalog',
         custom = by('destination').value === 'custom'
@@ -230,6 +241,7 @@ export async function boot(bytes) {
   const buttons = new Map()
   const panel = by('library')
   function drawer(open) {
+    dismissMenu()
     const back = panel.classList.contains('open')
     panel.classList.toggle('open', open)
     by('browse').setAttribute('aria-expanded', String(open))
@@ -270,10 +282,11 @@ export async function boot(bytes) {
       .forEach((el) => el.setAttribute('aria-pressed', String(Number(el.dataset.rate) === r)))
   }
   const events = by('events')
+  const jumps = menu(events, 'Jump to event', [], '', 'Jump to event')
   function markers() {
     const last = m.frames - 1
     by('markers').replaceChildren()
-    events.replaceChildren(new Option('Jump to event', ''))
+    jumps.options(m.events.map((e) => [String(e.frame), e.label, 'Frame ' + e.frame]))
     by('description').textContent = m.events.map((e) => e.label + ' at frame ' + e.frame).join('. ') + '.'
     for (const e of m.events) {
       const b = document.createElement('button')
@@ -283,13 +296,11 @@ export async function boot(bytes) {
       b.setAttribute('aria-label', b.title)
       b.onclick = () => seek(e.frame)
       by('markers').appendChild(b)
-      events.add(new Option(b.title, e.frame))
     }
     positionLabels()
   }
   on(events, 'change', () => {
     if (events.value !== '') seek(Number(events.value))
-    events.selectedIndex = 0
   })
   function positionLabels() {
     const el = by('markers'),
@@ -307,6 +318,7 @@ export async function boot(bytes) {
       last = left + b.offsetWidth
     }
     el.hidden = compact
+    if (!compact) jumps.close()
     events.hidden = !compact
     by('timebar').classList.toggle('compact', compact)
   }
@@ -367,7 +379,15 @@ export async function boot(bytes) {
       } catch {}
   }
   const order = ['Grips', 'Manipulation', 'Climbing', 'Exchange', 'Touch', 'Signals', 'Presence', 'Dexterity']
-  for (const section of order) by('category').add(new Option(section, section))
+  menu(by('category'), 'Filter by category', [
+    ['', 'All categories', String(clips.takes.length)],
+    ...order.map((section) => [
+      section,
+      section,
+      String(clips.takes.filter((t) => t.group === section).length)
+    ])
+  ])
+  by('category').disabled = false
   function list() {
     const q = by('search').value.trim().toLowerCase(),
       family = by('category').value
@@ -611,7 +631,7 @@ export async function boot(bytes) {
       }
       return
     }
-    if (e.target.matches('input,select,textarea')) return
+    if (e.target.matches('input,[role=combobox],textarea')) return
     if (e.code === 'Space' && e.target.closest('button,a')) return
     if (e.target === canvas) {
       const dir = e.code.replace('Arrow', '').toLowerCase()
@@ -683,13 +703,15 @@ export async function boot(bytes) {
     by('time').setAttribute('aria-valuetext', 'Frame ' + key + ' of ' + (m.frames - 1))
     by('prev').setAttribute('aria-disabled', String(key === 0))
     by('next').setAttribute('aria-disabled', String(key === m.frames - 1))
-    const active = m.events.filter((e) => e.frame <= key).at(-1)
+    const eventIndex = m.events.findLastIndex((e) => e.frame <= key)
+    const active = m.events[eventIndex]
+    jumps.sync(eventIndex)
     for (const b of by('markers').children)
       b.setAttribute('aria-current', String(Number(b.dataset.f) === active?.frame))
     dirty = false
   }
   function tick(now) {
-    if (playing && !win.open && !document.hidden) {
+    if (playing && !win.open && !document.hidden && events.getAttribute('aria-expanded') !== 'true') {
       if (last) {
         x.frame += min((now - last) * 0.06, 5) * rate
         show()

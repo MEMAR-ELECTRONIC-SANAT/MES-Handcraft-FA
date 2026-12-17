@@ -51,11 +51,7 @@
           aria-label="Search motions"
           autocomplete="off"
       /></label>
-      <label class="group"
-        ><select aria-label="Filter by category" id="category">
-          <option value="">All categories</option></select
-        ><i data-icon="down"></i
-      ></label>
+      <button type="button" id="category" disabled></button>
     </div>
     <nav id="takes" aria-label="Motion library"></nav>
   </div>
@@ -104,7 +100,7 @@
       <div id="timebar">
         <div id="rail"><div id="elapsed"></div></div>
         <div id="markers" role="group" aria-label="Motion events"></div>
-        <select id="events" aria-label="Jump to a motion event"></select>
+        <button id="events" type="button" hidden></button>
         <input id="time" aria-label="Animation frame" type="range" min="0" max="200" step="1" value="0" />
       </div>
       <div class="tools">

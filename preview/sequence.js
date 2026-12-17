@@ -44,11 +44,11 @@ export function sequence(source, catalog, props) {
     startOnHost: hostSyncFrame - localSyncFrame,
     loop: false,
     group: 'Climbing',
-    label: 'Catch and recover',
+    label: 'گرفتن گیره و بازیابی',
     description:
-      'Five clips in sequence. Start on frame ' +
+      'این توالی از پنج حرکت تشکیل شده است. حرکت را از فریم ' +
       (hostSyncFrame - localSyncFrame) +
-      ' of a 60 fps shot to close the hand on frame ' +
+      ' در ویدیوی ۶۰ فریم بر ثانیه آغاز کنید تا دست در فریم ' +
       hostSyncFrame +
       '.'
   }

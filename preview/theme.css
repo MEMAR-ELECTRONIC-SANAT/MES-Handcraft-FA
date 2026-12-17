@@ -342,9 +342,9 @@ dialog select {
 .caption:before {
   content: '';
   position: absolute;
-  inset: -24px -19px -18px -22px;
-  background: #101419df;
-  filter: blur(16px);
+  inset: -29px;
+  background: #101419f2;
+  filter: blur(14px);
   z-index: -1;
 }
 @media (min-width: 881px) and (max-width: 1180px) {
@@ -358,7 +358,7 @@ dialog select {
 #family {
   font-size: 14px;
   font-weight: 530;
-  color: var(--orange);
+  color: #ff9c70;
   line-height: 1.3;
 }
 h1 {

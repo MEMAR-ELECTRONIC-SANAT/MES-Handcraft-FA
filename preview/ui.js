@@ -9,6 +9,12 @@ import { unpack, motions } from '../retarget/glb.js'
 const by = (id) => document.getElementById(id)
 const image = new Map()
 const icons = {
+  turnleft: 'M20 12H4l6-6M4 12l6 6',
+  turnright: 'M4 12h16l-6-6m6 6-6 6',
+  turnup: 'M12 20V4l-6 6m6-6 6 6',
+  turndown: 'M12 4v16l6-6m-6 6-6-6',
+  turnout: 'M5 12h14',
+  turnin: 'M5 12h14M12 5v14',
   external: 'M5 7v12h12M7 17 19 5M8 5h11v11',
   list: 'M3 5h18M3 12h18M3 19h18',
   play: 'M6 3l14 9-14 9z',
@@ -538,9 +544,7 @@ export async function boot(bytes) {
     row.appendChild(document.createElement('span')).textContent = type
     for (const dir of type === 'Zoom' ? ['out', 'in'] : Object.keys(delta)) {
       const b = row.appendChild(document.createElement('button'))
-      const symbol = b.appendChild(document.createElement('span'))
-      symbol.setAttribute('aria-hidden', 'true')
-      symbol.textContent = { left: '←', right: '→', down: '↓', up: '↑', out: '−', in: '+' }[dir]
+      b.innerHTML = icon('turn' + dir)
       b.setAttribute('aria-label', type + ' ' + dir)
       b.title = type + ' ' + dir
       b.onclick = () => move(type, dir)

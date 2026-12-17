@@ -1,3 +1,4 @@
+import { strain } from './rope.js'
 import { v } from './studio.js'
 import { fixtures } from './fixtures.js'
 import { s, load, wave, rotate, handSign, Y, Z } from './contact.js'
@@ -90,6 +91,13 @@ export function dynamics(root, actors) {
       prop = a.extras.get(id)?.node
     if (layout === 'line') haul(scene, actors, side, f, pair, sync.role)
     if (layout === 'cap') unscrew(scene, actors, side, f, pair, sync.role)
+    if (id === 'Line') {
+      const pull = strain(f) * 0.001
+      const catchLoad = load(f, 46, 63, 98, 128)
+      const settle = 0.016 * catchLoad + 0.005 * wave(f, 57, 13) - 0.002 * wave(f, 116, 10)
+      a.fore.position.x += 0.984808 * pull - 0.173648 * settle
+      a.fore.position.y -= sign * (0.173648 * pull + 0.984808 * settle)
+    }
     if (id === 'Stylus') scene.write(a, prop, f)
     if (id === 'Pinch') {
       base.position.y = sign * 0.03

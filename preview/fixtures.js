@@ -14,6 +14,7 @@ export function fixtures(root) {
   const groups = {}
   for (let key of ['AdvanceLine', 'Pinch', 'TwistCap', 'Cover', 'Drum', 'Stylus']) {
     const g = new T.Group()
+    g.name = 'fixture_' + key
     root.add(g)
     g.visible = false
     groups[key] = g

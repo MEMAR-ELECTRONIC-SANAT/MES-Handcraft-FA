@@ -5,6 +5,7 @@ import { T, v, parse, prepare } from './studio.js'
 import { pack, motions, unpack } from '../retarget/glb.js'
 import { adapter } from '../retarget/adapter.js'
 import { sequence } from './sequence.js'
+import seat from '../library/seat.json' with { type: 'json' }
 import { buildProp } from './objects.js'
 const PI = Math.PI,
   axis = v(0, 1, 0)
@@ -38,6 +39,49 @@ function geomForActors(gl, bank) {
 }
 function sample(clip, nodes, f) {
   for (const { node, values } of clip.keys) at(values, f, nodes[node].quaternion)
+}
+function wrap(clip, nodes, id, frame) {
+  const line = id === 'Line'
+  const atGrip = line ? 68 : 72
+  const blend = line
+    ? {
+        pinky: fade(frame, 30, 45, 114, 135),
+        ring: fade(frame, 33, 49, 109, 130),
+        middle: fade(frame, 41, 55, 107, 125),
+        index: fade(frame, 46, 59, 105, 119),
+        thumb: fade(frame, 48, 60, 105, 117)
+      }
+    : {
+        pinky: fade(frame, 42, 61, 146, 163),
+        ring: fade(frame, 47, 63, 149, 162) * 0.79,
+        middle: fade(frame, 51, 64, 146, 159) * 0.42
+      }
+  for (const { node, values } of clip.keys) {
+    const bone = nodes[node]
+    const t = blend[bone.name.split('_')[0]]
+    if (t) bone.quaternion.slerp(q2.fromArray(values, atGrip * 4).normalize(), t)
+  }
+}
+function seatFingers(actor, id, f) {
+  const curves = seat[id + '_' + actor.side]
+  if (!curves) return
+  for (const [i, data] of curves.entries()) {
+    if (!data) continue
+    const [first, frames] = data
+    const k = f - first
+    if (k < 0 || k > frames.length / 3 - 1) continue
+    const read = (t, q) => {
+      const j = t * 3,
+        x = frames[j] / 1e5,
+        y = frames[j + 1] / 1e5,
+        z = frames[j + 2] / 1e5
+      return q.set(x, y, z, Math.sqrt(1 - x * x - y * y - z * z))
+    }
+    const lo = Math.floor(k),
+      hi = Math.ceil(k)
+    const turn = read(lo, q1).slerp(read(hi, q2), k - lo)
+    actor.tips[i].parent.parent.quaternion.multiply(turn)
+  }
 }
 function paintGlove(gl, bank, rig) {
   const nodes = geomForActors(gl, bank)
@@ -206,7 +250,19 @@ export async function newPlayer(stage, bytes, catalog, props) {
     const { fore, hand, shell, rest } = actors[side],
       s = props[m.id]
     shell.visible = true
-    sample(anim.get(m.handClips[side]), nodes, f)
+    const clip = anim.get(m.handClips[side])
+    sample(clip, nodes, f)
+    if (m.id === 'Line' || m.id === 'Feed') wrap(clip, nodes, m.id, f)
+    if (m.id === 'TwistCap' || m.id === 'Case') {
+      const cap = m.id === 'TwistCap'
+      const mix = cap ? fade(f, 49, 61, 63, 71) : fade(f, 65, 76, 79, 89) + fade(f, 134, 144, 146, 155)
+      for (const { node, values } of clip.keys) {
+        const bone = nodes[node]
+        if (bone.name.startsWith(cap ? 'index_' : 'middle_'))
+          bone.quaternion.slerp(q2.fromArray(values, (cap ? 65 : f < 110 ? 81 : 142) * 4).normalize(), mix)
+      }
+    }
+    if (state.seat !== false) seatFingers(actors[side], m.id, f)
     if (state.wrist) sample(anim.get(m.wristClips[side]), nodes, f)
     else hand.quaternion.identity()
     fore.position.set(0, 0, 0)

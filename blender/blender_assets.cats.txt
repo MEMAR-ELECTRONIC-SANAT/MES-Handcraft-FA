@@ -16,3 +16,11 @@ e42cd39f-d91b-5cdc-ae0e-f6572a28f036:Handcraft/Manipulation/Wrist:Handcraft-Mani
 d8865db1-ffdc-5e3c-b481-f0e2e0ce0ff8:Handcraft/Signals/Wrist:Handcraft-Signals-Wrist
 985e20e0-cd5a-5806-a460-2c12dc5c46c4:Handcraft/Touch/Fingers:Handcraft-Touch-Fingers
 0c528ab0-dbd1-5f62-89af-3720c0614ded:Handcraft/Touch/Wrist:Handcraft-Touch-Wrist
+7ca1480d-64f4-54b5-804f-6c18aca9a49e:Handcraft/Climbing/Interactions:Handcraft-Climbing-Interactions
+92ce1af4-30ab-5135-8221-17d471c09a2d:Handcraft/Dexterity/Interactions:Handcraft-Dexterity-Interactions
+97872112-65b3-5521-aed7-71b9d065be32:Handcraft/Exchange/Interactions:Handcraft-Exchange-Interactions
+54e5f35d-872e-519d-b5a1-ba2a8fb1b101:Handcraft/Grips/Interactions:Handcraft-Grips-Interactions
+421ab22a-5df8-5fab-9b89-b6eeffe84085:Handcraft/Manipulation/Interactions:Handcraft-Manipulation-Interactions
+2d5cb440-1c3e-5d0c-9da9-cc9409a26f93:Handcraft/Presence/Interactions:Handcraft-Presence-Interactions
+6e2b9669-826f-52b8-bccc-0a353b8d7960:Handcraft/Signals/Interactions:Handcraft-Signals-Interactions
+6863c794-34e7-5413-b8c9-0525cd41e864:Handcraft/Touch/Interactions:Handcraft-Touch-Interactions

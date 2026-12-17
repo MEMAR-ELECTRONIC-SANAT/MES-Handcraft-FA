@@ -1,25 +1,22 @@
 [![Handcraft — 64 hand animations for both hands at 60 fps](preview/cover.jpg)](https://kevintngo.github.io/handcraft/)
 
-**[Open the 3D demo](https://kevintngo.github.io/handcraft/)** · [Unreal Engine 5.9](unreal) · [Blender](blender/Handcraft.blend) · [glTF](library/hands.glb)
+**[Open the 3D demo](https://kevintngo.github.io/handcraft/)** · [Unreal Engine 5.9](unreal) · [Blender](blender/Interactions.blend) · [glTF](library/hands.glb)
 
-Handcraft gives you 64 reusable actions for each hand. Each take has 15 finger tracks and a separate wrist layer. Keep your character’s reach and body motion, then add the grip.
+Handcraft gives you 64 hand motions at 60 fps. Each works on the left or right. Try [catching a rope](https://kevintngo.github.io/handcraft/#Line), [drawing with a stylus](https://kevintngo.github.io/handcraft/#Stylus), or [passing a ball](https://kevintngo.github.io/handcraft/#Toss).
 
-Try [pulling a rope](https://kevintngo.github.io/handcraft/#AdvanceLine), [drawing with a stylus](https://kevintngo.github.io/handcraft/#Stylus), or [tossing a ball](https://kevintngo.github.io/handcraft/#Toss). Step through contact frames, hide the object, or fit a skinned GLB. Your character stays in your browser.
+### Keep the weight and contact
 
-**Pair** stages both hands together. The demo adds arm movement, contact adjustments and prop motion. Clip exports preserve the original finger tracks and optional wrist layer for one hand.
-
-### Use the library
+Choose **Export clip → Full interaction** for a self-contained GLB of the reference hands. The forearms, fingers and props share one clock. Two-hand motions include both hands. The rope bends and compresses as the grip loads.
 
 | Target | Start here |
 | --- | --- |
-| Unreal Engine 5.9 | Copy the [Handcraft plugin](unreal/Plugins/Handcraft) into your project’s Plugins folder. [Setup and layering](unreal/README.md) |
-| Blender 5.2 | Open [Handcraft.blend](blender/Handcraft.blend) and choose `Loop_r` in the Action Editor. Add `Loop_r_wrist` on a second NLA track for wrist motion. |
-| Other engines | Export one hand from the demo or use [hands.glb](library/hands.glb). [Joint masks](library/bindings.json), [events](library/catalog.json) and [prop paths](library/objects.json) are included. |
+| Blender 5.2 | Open [Interactions.blend](blender/Interactions.blend) and press Play. Choose `HC_AdvanceLine_r` in the Action Editor for a two-hand pull. |
+| Unreal Engine 5.9 | Copy the [Handcraft plugin](unreal/Plugins/Handcraft) into your project. Preview **Interactions → Grips → HC_Line_r**. [Setup](unreal/README.md) |
 
-Match the wrist to your prop and check the fingertips after retargeting. The library leaves arm placement and object physics to your game.
+The [interaction rig](library/interactions.md) includes 128 sided actions and the combined climbing recovery for both sides. Weight and prop response are baked into editable tracks. Fit them to your own character and prop dimensions before adding live physics.
 
-### Build locally
+### Layer a grip
 
-Use Node.js 22.12 or newer and Python 3. Run `npm ci`, `npm test`, then `npm run build`. Open `dist/index.html` in a WebGL 2 browser.
+Keep your character’s reach and use the finger tracks with an optional wrist layer. Choose **Finger layer** in the demo, open [Handcraft.blend](blender/Handcraft.blend), or use [hands.glb](library/hands.glb). Rig fitting runs locally in your browser.
 
-[MIT license](LICENSE) · [Third-party notices](NOTICE)
+[Joint masks](library/bindings.json) · [Events](library/catalog.json) · [Object paths](library/objects.json) · [Build and verify](library/interactions.md#rebuild) · [MIT license](LICENSE) · [Notices](NOTICE)

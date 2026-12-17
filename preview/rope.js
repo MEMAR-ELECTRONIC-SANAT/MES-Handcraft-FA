@@ -41,6 +41,9 @@ function braided(o, turns) {
   }
   return pinch
 }
+export function strain(f) {
+  return 6.8 * load(f, 52, 76, 101, 124) + 2.3 * wave(f, 70, 12) - 1.5 * wave(f, 119, 9)
+}
 export function singleRope(parent, r) {
   const body = add(parent, new T.CylinderGeometry(r, r, 812, 48, 160, true), 0xc16336, 0.04, 0.83)
   const pinch = braided(body, 202)
@@ -52,19 +55,22 @@ export function singleRope(parent, r) {
       style === 'Line'
         ? load(f, 36, 60, 113, 133)
         : load(f, 47, 64, 150, 169) * (1 - 0.8 * load(f, 90, 102, 119, 131))
-    const travel = style === 'Feed' ? 28 * s(f, 93, 124) - 14 : 0
+    const travel = style === 'Feed' ? 28 * s(f, 91, 122) - 14 : 0
     for (let j = 0; j < pos.count; j += n) {
       const y = base[j * 3 + 1],
         depth = grip * (1 - s(abs(y + travel), 33, 65))
-      const scale = 1 + 0.031 * (1 - depth),
-        bow = (1 - s(abs(y + travel), 34, 189)) * grip * 1.4
+      const deflection = style === 'Line' ? 1.6 * grip + strain(f) : 1.9 * grip
+      const scale = 1.017 + 0.041 * (1 - depth),
+        bow = (1 - s(abs(y + travel), 42, 240)) * deflection
       for (let k = j; k < j + n; k++) {
         pinch.setX(k, depth)
         pos.setXYZ(k, base[k * 3] * scale + bow, y, base[k * 3 + 2] * scale)
       }
     }
     pinch.needsUpdate = pos.needsUpdate = true
-    body.position.x = -grip * 1.4
+    body.position.x = -(style === 'Line' ? 1.6 * grip + strain(f) : 1.9 * grip)
+    body.frustumCulled = false
+    body.geometry.computeVertexNormals()
   }
 }
 export function doubleRope(g) {
@@ -90,9 +96,9 @@ export function doubleRope(g) {
       0.105 + drift + 0.014 * (y * y) + 0.018 * abs(y) - 0.0072 * (loadR * dip(y, yR) + loadL * dip(y, yL))
     const soften = (y, at, own) => own * (1 - s(abs(y - at), 0.046, 0.067))
     radius = (y) =>
-      0.01604 -
-      0.00084 *
-        max(solo === 1 ? 0 : soften(y, yR, 1 - 0.087 * a), solo === 0 ? 0 : soften(y, yL, 1 - 0.087 * b))
+      0.01629 -
+      0.00112 *
+        max(solo === 1 ? 0 : soften(y, yR, 1 - 0.28 * a), solo === 0 ? 0 : soften(y, yL, 1 - 0.28 * b))
     for (let j = 0; j < pos.count; j += n) {
       const y = base[j * 3 + 1] + pull
       const x = center(y),

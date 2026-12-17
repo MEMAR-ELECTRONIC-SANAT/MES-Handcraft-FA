@@ -1,8 +1,14 @@
 # Handcraft for Unreal Engine 5.9
 
-Open [Handcraft.uproject](Handcraft.uproject) in Unreal Editor 5.9. In the Content Browser, enable **Settings → Show Plugin Content**, then open **Handcraft Content**. Double-click **Fingers → Loop_r** to preview the right hand curling around a ring. Drag through the **Grip** markers to inspect the contact timing.
+Open [Handcraft.uproject](Handcraft.uproject) in Unreal Editor 5.9. In the Content Browser, enable **Settings → Show Plugin Content**, then open **Handcraft Content**. Double-click **Interactions → Grips → HC_Line_r** to preview a loaded rope catch. Drag through the **Grip** markers to inspect the contact timing.
 
 For an existing project, copy [Plugins/Handcraft](Plugins/Handcraft) into its Plugins folder. Enable Handcraft under **Edit → Plugins** and restart the editor. The content plugin includes its own skeleton, reference mesh, materials and animation sequences. You can use the saved assets without Python or a C++ build.
+
+## Play an interaction
+
+Use `InteractionHands` as the Skeletal Mesh and set **Animation Mode** to **Use Animation Asset**. Pick a sequence from **Interactions** for **Anim to Play**. Start with `HC_AdvanceLine_r` in **Exchange** or `HC_Stylus_r` in **Manipulation**. Open a sequence to see the active props. The mesh's reference pose contains every prop.
+
+The `HC_` sequences use their own skeleton. They include synchronized forearms, fingers, object motion and deformation. Keep the reference component on one clock and drive a replacement prop from its matching bone. See the [control names and retargeting steps](../library/interactions.md). The **Grip** markers give you timing for switching to gameplay physics.
 
 ## Layer a grip
 
@@ -14,6 +20,8 @@ For a different skeleton, map each finger chain in an IK Retargeter or fit a ski
 
 ## Source and verification
 
-The [FBX sources](Plugins/Handcraft/SourceArt) preserve a stationary root and forearm on wrist exports for compatibility with the animation importer. The moving channels remain separate. Keep this folder beside Content for reimport.
+The [original layer FBX sources](Plugins/Handcraft/SourceArt) preserve a stationary root and forearm on wrist exports for compatibility with the animation importer. The moving channels remain separate. Keep this folder beside Content for reimport.
 
 [import_library.py](Scripts/import_library.py) creates missing assets from the FBX sources. [verify_library.py](Scripts/verify_library.py) checks the saved rig, sequence lengths, markers and sampled poses against the glTF library. Run these scripts from the full repository using the Python tools in the included editor project.
+
+The interaction sequences are packaged as native assets. [Rebuild the interaction FBXs](../library/interactions.md#rebuild) before running [import_interactions.py](Scripts/import_interactions.py). [verify_interactions.py](Scripts/verify_interactions.py) compares the imported and compressed animation data to browser samples.

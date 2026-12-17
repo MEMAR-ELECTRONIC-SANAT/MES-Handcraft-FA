@@ -2,6 +2,7 @@ import { pairable } from './contact.js'
 import { menu, dismissMenu } from './choice.js'
 import { surfaceFinish } from './finish.js'
 import { createStage, T, v } from './studio.js'
+import { interaction } from './interaction.js'
 import { newPlayer } from './player.js'
 import { keyframes, view } from './views.js'
 import cards from './stills.json'
@@ -163,28 +164,36 @@ function setupImports(play, choose) {
     const rigs = [['reference', 'Reference hands']]
     if (play.custom()) rigs.push(['custom', 'My character'])
     menu(by('destination'), 'Skeleton', rigs, state.showTarget ? 'custom' : 'reference')
-    menu(
-      by('format'),
-      'Format',
-      [
-        ['clip', 'Current clip', '.glb'],
-        ['keys', 'Local rotations and timing', '.json'],
-        ['all', 'All 64 clips for this hand', '.glb'],
-        ['catalog', 'Motion catalog', '.json']
-      ],
-      'clip'
-    )
+    const layers = [
+      ['clip', 'Finger layer', '.glb'],
+      ['keys', 'Local rotations and timing', '.json'],
+      ['all', 'All 64 finger layers', '.glb'],
+      ['catalog', 'Motion catalog', '.json']
+    ]
+    const full = [['interaction', 'Full interaction', '.glb'], ...layers]
+    const formats = menu(by('format'), 'Format')
+    function updateFormats() {
+      const custom = by('destination').value === 'custom'
+      formats.options(custom ? layers : full, custom ? 'clip' : 'interaction')
+    }
+    updateFormats()
+    on('destination', 'change', updateFormats)
     function guidance() {
       const guide = by('format').value === 'catalog',
         custom = by('destination').value === 'custom'
       by('destination').disabled = guide
-      by('layerOption').hidden = guide
-      by('advice').textContent = guide
-        ? 'Each action includes frame markers, compatible entry and exit poses, and prop dimensions.'
-        : (by('wristOption').checked
-            ? 'Sixteen rotation channels include wrist motion.'
-            : 'Fifteen finger channels leave the existing arm and wrist motion in place.') +
-          (custom ? ' The GLB contains your original skinned model and the selected hand tracks.' : '')
+      const staged = by('format').value === 'interaction'
+      by('layerOption').hidden = guide || staged
+      by('advice').textContent = staged
+        ? 'Includes forearm travel, wrist motion and fitted fingers.' +
+          (objects[m.id] || m.parts ? ' The props move with the grip.' : '') +
+          (pairable(m) ? ' Both hands play together.' : '')
+        : guide
+          ? 'Each action includes frame markers, compatible entry and exit poses, and prop dimensions.'
+          : (by('wristOption').checked
+              ? 'Sixteen rotation channels include wrist motion.'
+              : 'Fifteen finger channels leave the existing arm and wrist motion in place.') +
+            (custom ? ' The GLB contains your original skinned model and the selected hand tracks.' : '')
     }
     guidance()
     for (const id of ['format', 'destination', 'wristOption']) on(id, 'change', guidance)
@@ -197,7 +206,9 @@ function setupImports(play, choose) {
       button.textContent = 'Preparing…'
       try {
         await nextTick()
-        if (mode === 'catalog')
+        if (mode === 'interaction')
+          download('HC_' + m.id + '_' + state.hand + '.glb', interaction(play, objects), 'model/gltf-binary')
+        else if (mode === 'catalog')
           download('Handcraft catalog.json', JSON.stringify(clips, null, 2), 'application/json')
         else {
           const keys = mode === 'all' ? clips.takes.map((t) => t.id) : [m.id]

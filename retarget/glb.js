@@ -130,6 +130,10 @@ export function pack({ doc, bin }, clips) {
     }
   })
   if (!clips.length) delete out.animations
+  return encode(out, parts)
+}
+export function encode(out, parts) {
+  const length = parts.reduce((n, p) => n + p.byteLength, 0)
   out.buffers[0].byteLength = length
   const j = enc.encode(JSON.stringify(out)),
     n = (j.byteLength + 3) & ~3

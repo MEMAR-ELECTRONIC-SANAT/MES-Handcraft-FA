@@ -4,7 +4,7 @@
   "VersionName": "1.0.0",
   "FriendlyName": "Handcraft",
   "Category": "Animation",
-  "Description": "A reference pair of hands with 60 fps wrist and finger animations",
+  "Description": "Reference hands with synchronized interactions and separate finger and wrist layers at 60 fps",
   "CreatedBy": "Kevin Ngo",
   "CanContainContent": true,
   "EnabledByDefault": false,

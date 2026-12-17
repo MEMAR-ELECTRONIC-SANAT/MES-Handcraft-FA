@@ -3,7 +3,7 @@ import { menu, dismissMenu } from './choice.js'
 import { surfaceFinish } from './finish.js'
 import { createStage, T, v } from './studio.js'
 import { interaction } from './interaction.js'
-import { newPlayer } from './player.js'
+import { newپخشer } from './player.js'
 import { keyframes, view } from './views.js'
 import cards from './stills.json'
 import clips from '../library/catalog.json'
@@ -56,7 +56,8 @@ const mobile = matchMedia('(max-width:880px)')
 const narrow = matchMedia('(max-width:620px)')
 const { min, max, round, floor, abs } = Math
 const clamp = T.MathUtils.clamp
-const frameLabel = (f) => (f / 60).toFixed(2) + ' s'
+const frameLabel = (f) => (f / 60).toFixed(2) + ' ثانیه'
+const faGroup = (g) => ({ Presence: 'حالت و واکنش', Signals: 'اشاره‌ها', Dexterity: 'مهارت انگشتان', Touch: 'لمس', Grips: 'گرفتن', Manipulation: 'کار با اشیا', Climbing: 'صخره‌نوردی', Exchange: 'تعامل و تبادل' }[g] || g)
 const nextTick = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
 function download(name, bytes, type = 'application/octet-stream') {
   const a = document.createElement('a')
@@ -93,20 +94,20 @@ function setupImports(play, choose) {
   click('fit', () => {
     const target = play.custom()
     modal(
-      'Fit a character rig',
-      '<p>Choose a skinned, self-contained GLB. The preview shows the hand surface. Processing stays on this device.</p>' +
+      'تنظیم ریگ کاراکتر',
+      '<p>فایل GLB دارای اسکلت‌بندی انتخاب کنید. پیش‌نمایش سطح دست را نشان می‌دهد و پردازش روی همین دستگاه انجام می‌شود.</p>' +
         (target ? '<p id="loaded"></p>' : '') +
-        '<label class="field">Character file<input type="file" id="rigfile" accept=".glb"></label>' +
-        '<label class="field">Custom bone map (optional)<input type="file" id="bonefile" accept=".json"></label>' +
-        '<label><input type="checkbox" id="fitWidth" checked>Adjust for finger thickness</label>' +
-        '<label><input type="checkbox" id="relative">Keep the target’s rest curl</label>' +
-        '<p>Each mapped hand needs a wrist and three bones per digit. Check the grip on your own props after export.</p>' +
+        '<label class="field">فایل کاراکتر<input type="file" id="rigfile" accept=".glb"></label>' +
+        '<label class="field">نقشه استخوان‌بندی سفارشی (اختیاری)<input type="file" id="bonefile" accept=".json"></label>' +
+        '<label><input type="checkbox" id="fitWidth" checked>تنظیم بر اساس ضخامت انگشتان</label>' +
+        '<label><input type="checkbox" id="relative">حفظ خمیدگی اولیه مدل مقصد</label>' +
+        '<p>هر دست نگاشت‌شده به مچ و سه استخوان برای هر انگشت نیاز دارد. پس از خروجی، گرفتن اشیای خود را بررسی کنید.</p>' +
         '<p class="error" role="status" id="errors"></p><div class="submit">' +
         (target ? '<button id="clearRig">Remove rig</button>' : '') +
-        '<button class="accent" id="loadRig">Fit rig</button></div>'
+        '<button class="accent" id="loadRig">تنظیم ریگ</button></div>'
     )
     if (target) {
-      by('loaded').textContent = 'Current rig · ' + target.title
+      by('loaded').textContent = 'ریگ فعلی · ' + target.title
       click('clearRig', () => {
         play.remove()
         win.close()
@@ -119,15 +120,15 @@ function setupImports(play, choose) {
         submit = by('loadRig'),
         warning = by('errors')
       if (!file) {
-        warning.textContent = 'Choose your character file first.'
+        warning.textContent = 'ابتدا فایل کاراکتر را انتخاب کنید.'
         return
       }
       if (file.size > 160 * 1024 * 1024) {
-        warning.textContent = 'Choose a character file under 160 MB.'
+        warning.textContent = 'فایل کاراکتری کوچک‌تر از ۱۶۰ مگابایت انتخاب کنید.'
         return
       }
       submit.disabled = true
-      submit.textContent = 'Fitting…'
+      submit.textContent = 'در حال تنظیم…'
       warning.textContent = ''
       const keepRest = by('relative').checked,
         fit = by('fitWidth').checked
@@ -136,12 +137,12 @@ function setupImports(play, choose) {
         const result = await play.importRig(await file.arrayBuffer(), options, file.name)
         if (win.open) win.close()
         choose(state.id, true)
-        tell('Loaded ' + result.title)
+        tell('بارگذاری شد: ' + result.title)
       } catch (e) {
         warning.textContent = e.message
       } finally {
         submit.disabled = false
-        submit.textContent = 'Fit rig'
+        submit.textContent = 'تنظیم ریگ'
       }
     })
   })
@@ -149,35 +150,35 @@ function setupImports(play, choose) {
     const m = play.lookup.get(state.id),
       side = state.hand === 'l' ? 'left' : 'right'
     modal(
-      'Export a motion',
+      'خروجی گرفتن از حرکت',
       '<p>' +
         m.label +
         ' · ' +
         side +
         ' hand · 60 frames per second</p>' +
-        '<div class="field"><label for="destination">Skeleton</label><button id="destination" type="button"></button></div>' +
-        '<div class="field"><label for="format">Format</label><button id="format" type="button"></button></div>' +
+        '<div class="field"><label for="destination">اسکلت</label><button id="destination" type="button"></button></div>' +
+        '<div class="field"><label for="format">قالب</label><button id="format" type="button"></button></div>' +
         '<label id="layerOption"><input type="checkbox" id="wristOption">Include wrist motion</label><p id="advice"></p><p class="error" id="failed" role="alert"></p><div class="submit"><button id="save" class="accent">' +
         icon('save') +
-        'Download</button></div>'
+        'دانلود</button></div>'
     )
-    const rigs = [['reference', 'Reference hands']]
-    if (play.custom()) rigs.push(['custom', 'My character'])
-    menu(by('destination'), 'Skeleton', rigs, state.showTarget ? 'custom' : 'reference')
+    const rigs = [['reference', 'دست‌های مرجع']]
+    if (play.custom()) rigs.push(['custom', 'کاراکتر من'])
+    menu(by('destination'), 'اسکلت', rigs, state.showTarget ? 'custom' : 'reference')
     const layers = [
-      ['clip', 'Finger layer', '.glb'],
-      ['keys', 'Local rotations and timing', '.json'],
-      ['all', 'All 64 finger layers', '.glb'],
-      ['catalog', 'Motion catalog', '.json']
+      ['clip', 'لایه انگشتان', '.glb'],
+      ['keys', 'چرخش‌های محلی و زمان‌بندی', '.json'],
+      ['all', 'تمام ۶۴ لایه انگشتان', '.glb'],
+      ['catalog', 'فهرست حرکت‌ها', '.json']
     ]
-    const full = [['interaction', 'Full interaction', '.glb'], ...layers]
-    const formats = menu(by('format'), 'Format')
-    function updateFormats() {
+    const full = [['interaction', 'تعامل کامل', '.glb'], ...layers]
+    const formats = menu(by('format'), 'قالب')
+    function updateقالبs() {
       const custom = by('destination').value === 'custom'
       formats.options(custom ? layers : full, custom ? 'clip' : 'interaction')
     }
-    updateFormats()
-    on('destination', 'change', updateFormats)
+    updateقالبs()
+    on('destination', 'change', updateقالبs)
     function guidance() {
       const guide = by('format').value === 'catalog',
         custom = by('destination').value === 'custom'
@@ -185,15 +186,15 @@ function setupImports(play, choose) {
       const staged = by('format').value === 'interaction'
       by('layerOption').hidden = guide || staged
       by('advice').textContent = staged
-        ? 'Includes forearm travel, wrist motion and fitted fingers.' +
+        ? 'شامل حرکت ساعد، مچ و انگشتان تنظیم‌شده است.' +
           (objects[m.id] || m.parts ? ' The props move with the grip.' : '') +
-          (pairable(m) ? ' Both hands play together.' : '')
+          (pairable(m) ? ' هر دو دست هم‌زمان حرکت می‌کنند.' : '')
         : guide
-          ? 'Each action includes frame markers, compatible entry and exit poses, and prop dimensions.'
+          ? 'هر حرکت شامل نشانگر فریم، حالت‌های شروع و پایان سازگار و ابعاد شیء است.'
           : (by('wristOption').checked
-              ? 'Sixteen rotation channels include wrist motion.'
-              : 'Fifteen finger channels leave the existing arm and wrist motion in place.') +
-            (custom ? ' The GLB contains your original skinned model and the selected hand tracks.' : '')
+              ? '۱۶ کانال چرخش شامل حرکت مچ هستند.'
+              : '۱۵ کانال انگشت، حرکت فعلی بازو و مچ را حفظ می‌کنند.') +
+            (custom ? ' فایل GLB مدل اسکلت‌بندی‌شده و مسیرهای حرکت دست انتخاب‌شده را دارد.' : '')
     }
     guidance()
     for (const id of ['format', 'destination', 'wristOption']) on(id, 'change', guidance)
@@ -203,7 +204,7 @@ function setupImports(play, choose) {
         wrist = by('wristOption').checked,
         custom = by('destination').value === 'custom'
       button.disabled = true
-      button.textContent = 'Preparing…'
+      button.textContent = 'در حال آماده‌سازی…'
       try {
         await nextTick()
         if (mode === 'interaction')
@@ -230,7 +231,7 @@ function setupImports(play, choose) {
         by('failed').textContent = e.message
       } finally {
         button.disabled = false
-        button.innerHTML = icon('save') + 'Download'
+        button.innerHTML = icon('save') + 'دانلود'
       }
     })
   })
@@ -239,7 +240,7 @@ export async function boot(bytes) {
   const canvas = by('stage'),
     port = by('viewport')
   const stage = createStage(canvas, { shadows: narrow.matches ? 1024 : 2048 })
-  const play = await newPlayer(stage, bytes, clips, objects)
+  const play = await newپخشer(stage, bytes, clips, objects)
   const finish = surfaceFinish(stage.studio, play.actors)
   const x = play.state
   let m,
@@ -285,7 +286,7 @@ export async function boot(bytes) {
     playing = b
     last = 0
     by('play').innerHTML = icon(playing ? 'pause' : 'play')
-    by('play').setAttribute('aria-label', playing ? 'Pause' : 'Play')
+    by('play').setAttribute('aria-label', playing ? 'مکث' : 'پخش')
     show()
   }
   function speeds(r) {
@@ -295,7 +296,7 @@ export async function boot(bytes) {
       .forEach((el) => el.setAttribute('aria-pressed', String(Number(el.dataset.rate) === r)))
   }
   const events = by('events')
-  const jumps = menu(events, 'Jump to event', [], '', 'Jump to event')
+  const jumps = menu(events, 'رفتن به رویداد', [], '', 'رفتن به رویداد')
   function markers() {
     const last = m.frames - 1
     by('markers').replaceChildren()
@@ -369,7 +370,7 @@ export async function boot(bytes) {
     x.pair = pairable(m)
     by('family').textContent = m.parts
       ? 'Climbing  /  Sequence'
-      : m.group +
+      : faGroup(m.group) +
         '  /  ' +
         String(clips.takes.filter((k) => k.group === m.group).indexOf(m) + 1).padStart(2, '0')
     by('title').textContent = m.label
@@ -392,11 +393,11 @@ export async function boot(bytes) {
       } catch {}
   }
   const order = ['Grips', 'Manipulation', 'Climbing', 'Exchange', 'Touch', 'Signals', 'Presence', 'Dexterity']
-  menu(by('category'), 'Filter by category', [
-    ['', 'All categories', String(clips.takes.length)],
+  menu(by('category'), 'فیلتر بر اساس دسته', [
+    ['', 'همه دسته‌ها', String(clips.takes.length)],
     ...order.map((section) => [
       section,
-      section,
+      faGroup(section),
       String(clips.takes.filter((t) => t.group === section).length)
     ])
   ])
@@ -424,7 +425,7 @@ export async function boot(bytes) {
           [recipe.label, recipe.id, recipe.group, 'example sequence'].join(' ').toLowerCase().includes(q))
       if (!items.length && !showRecipe) continue
       const h = content.appendChild(document.createElement('h2'))
-      h.innerHTML = group + (items.length ? ' <b>' + items.length + '</b>' : '')
+      h.innerHTML = faGroup(group) + (items.length ? ' <b>' + items.length + '</b>' : '')
       if (showRecipe) {
         const b = content.appendChild(document.createElement('button'))
         b.id = 'linked'
@@ -448,7 +449,7 @@ export async function boot(bytes) {
           c.label +
           '<em>' +
           frameLabel(c.frames - 1) +
-          (c.loop ? ' · Cycle' : pairable(c) ? ' · Pair' : '') +
+          (c.loop ? ' · چرخه' : pairable(c) ? ' · Pair' : '') +
           '</em></span>'
         b.dataset.key = c.id
         buttons.set(c.id, b)
@@ -458,7 +459,7 @@ export async function boot(bytes) {
     }
     results.replaceChildren(content)
     if (!buttons.size)
-      results.innerHTML = '<div class="empty">No matches. Try a movement, object or category.</div>'
+      results.innerHTML = '<div class="empty">موردی پیدا نشد. حرکت، شیء یا دسته دیگری جست‌وجو کنید.</div>'
     by('count').textContent = buttons.size + (buttons.size === 1 ? ' result' : ' results')
     results.scrollTop = 0
   }
@@ -523,20 +524,20 @@ export async function boot(bytes) {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
       else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen()
-      else throw Error('Full screen is unavailable in this browser.')
+      else throw Error('حالت تمام‌صفحه در این مرورگر در دسترس نیست.')
     } catch (e) {
       tell(e.message)
     }
   })
   click('help', () =>
     modal(
-      'Playback controls',
-      '<p>Choose an action, then press Play. Use the timeline or the event list to inspect a pose.</p><ul><li>Space plays or pauses. Left and right step one frame. Home and End jump to the first and last frame.</li><li>Camera offers orbit, pan and zoom buttons. You can also drag to orbit, Shift-drag to pan and scroll or pinch to zoom.</li><li>With the hand view focused, use arrows to orbit, Shift and arrows to pan, plus and minus to zoom and R to reset.</li></ul><p>Pair shows how two hands work together. Choose Left or Right to isolate a hand. Props, arm movement and contact effects are part of the preview. Clip exports include the selected hand’s 15 finger tracks and optional wrist motion.</p>'
+      'راهنمای پخش',
+      '<p>حرکتی انتخاب کنید و پخش را بزنید. برای بررسی حالت‌ها از خط زمان یا فهرست رویدادها استفاده کنید.</p><ul><li>کلید فاصله پخش یا مکث می‌کند. چپ و راست یک فریم جابه‌جا می‌شوند. Home و End به فریم اول و آخر می‌روند.</li><li>دوربین کنترل چرخش، جابه‌جایی و بزرگ‌نمایی دارد. با کشیدن می‌چرخانید، با Shift و کشیدن جابه‌جا می‌کنید و با اسکرول بزرگ‌نمایی می‌کنید.</li><li>With the hand view focused, use arrows to orbit, Shift and arrows to pan, plus and minus to zoom and R to reset.</li></ul><p>گزینه هر دو، حرکت هماهنگ دست‌ها را نمایش می‌دهد. چپ یا راست را برای نمایش یک دست انتخاب کنید. اشیا، حرکت بازو و اثر تماس در پیش‌نمایش هستند. خروجی شامل ۱۵ مسیر انگشت و حرکت اختیاری مچ است.</p>'
     )
   )
   setupImports(play, choose)
   const pointers = new Map()
-  function scaleZoom(d) {
+  function scaleبزرگ‌نمایی(d) {
     zoom = clamp(zoom * d, 0.26, 2.8)
     show()
   }
@@ -559,8 +560,8 @@ export async function boot(bytes) {
   const delta = { left: [-1, 0], up: [0, 1], down: [0, -1], right: [1, 0] }
   function move(type, dir) {
     const [dx, dy] = delta[dir] || [0, 0]
-    if (type === 'Zoom') scaleZoom(dir === 'in' ? 0.84 : 1 / 0.84)
-    else if (type === 'Pan')
+    if (type === 'بزرگ‌نمایی') scaleبزرگ‌نمایی(dir === 'in' ? 0.84 : 1 / 0.84)
+    else if (type === 'جابه‌جایی')
       pan.add(
         v(-dx, dy, 0)
           .multiplyScalar(0.068 * look.span * zoom)
@@ -572,10 +573,10 @@ export async function boot(bytes) {
     }
     show()
   }
-  for (const type of ['Orbit', 'Pan', 'Zoom']) {
+  for (const type of ['چرخش', 'جابه‌جایی', 'بزرگ‌نمایی']) {
     const row = by('move').appendChild(document.createElement('div'))
     row.appendChild(document.createElement('span')).textContent = type
-    for (const dir of type === 'Zoom' ? ['out', 'in'] : Object.keys(delta)) {
+    for (const dir of type === 'بزرگ‌نمایی' ? ['out', 'in'] : Object.keys(delta)) {
       const b = row.appendChild(document.createElement('button'))
       b.innerHTML = icon('turn' + dir)
       b.setAttribute('aria-label', type + ' ' + dir)
@@ -589,7 +590,7 @@ export async function boot(bytes) {
   }
   on(canvas, 'wheel', (e) => {
     e.preventDefault()
-    scaleZoom(Math.exp(e.deltaY * 0.00113))
+    scaleبزرگ‌نمایی(Math.exp(e.deltaY * 0.00113))
   })
   on(canvas, 'pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId)
@@ -604,7 +605,7 @@ export async function boot(bytes) {
       dy = e.clientY - p.y
     p.set(e.clientX, e.clientY)
     if (pointers.size > 1) {
-      if (dist > 1 && gap() > 1) scaleZoom(dist / gap())
+      if (dist > 1 && gap() > 1) scaleبزرگ‌نمایی(dist / gap())
       return
     }
     if (e.shiftKey || e.buttons === 2 || e.buttons === 4) {
@@ -649,12 +650,12 @@ export async function boot(bytes) {
     if (e.target === canvas) {
       const dir = e.code.replace('Arrow', '').toLowerCase()
       if (Object.hasOwn(delta, dir)) {
-        move(e.shiftKey ? 'Pan' : 'Orbit', dir)
+        move(e.shiftKey ? 'جابه‌جایی' : 'چرخش', dir)
         e.preventDefault()
         return
       }
       if (['+', '=', '-'].includes(e.key)) {
-        move('Zoom', e.key === '-' ? 'out' : 'in')
+        move('بزرگ‌نمایی', e.key === '-' ? 'out' : 'in')
         e.preventDefault()
         return
       }

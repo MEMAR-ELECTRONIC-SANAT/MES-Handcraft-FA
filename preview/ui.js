@@ -104,7 +104,7 @@ function setupImports(play, choose) {
         '<label><input type="checkbox" id="relative">حفظ خمیدگی اولیه مدل مقصد</label>' +
         '<p>هر دست نگاشت‌شده به مچ و سه استخوان برای هر انگشت نیاز دارد. پس از خروجی، گرفتن اشیای خود را بررسی کنید.</p>' +
         '<p class="error" role="status" id="errors"></p><div class="submit">' +
-        (target ? '<button id="clearRig">Remove rig</button>' : '') +
+        (target ? '<button id="clearRig">حذف ریگ</button>' : '') +
         '<button class="accent" id="loadRig">تنظیم ریگ</button></div>'
     )
     if (target) {
@@ -307,7 +307,7 @@ export async function boot(bytes) {
     for (const e of m.events) {
       const b = document.createElement('button')
       b.dataset.f = e.frame
-      b.title = e.label + ' · frame ' + e.frame
+      b.title = e.label + ' · فریم ' + e.frame
       b.textContent = e.label
       b.setAttribute('aria-label', b.title)
       b.onclick = () => seek(e.frame)

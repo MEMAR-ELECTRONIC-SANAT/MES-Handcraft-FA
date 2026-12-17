@@ -687,6 +687,7 @@ dialog li {
 }
 #timebar {
   position: relative;
+  direction: ltr;
   height: 75px;
 }
 #rail {
@@ -715,6 +716,8 @@ dialog li {
 }
 #time {
   position: absolute;
+  direction: ltr;
+  writing-mode: horizontal-tb;
   left: -5px;
   width: calc(100% + 10px);
   top: 37px;

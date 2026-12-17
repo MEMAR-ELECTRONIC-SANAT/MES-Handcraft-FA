@@ -1,5 +1,6 @@
+import { pairable } from './contact.js'
 import { menu, dismissMenu } from './choice.js'
-import { finishStage } from './finish.js'
+import { surfaceFinish } from './finish.js'
 import { createStage, T, v } from './studio.js'
 import { newPlayer } from './player.js'
 import { keyframes, view } from './views.js'
@@ -228,6 +229,7 @@ export async function boot(bytes) {
     port = by('viewport')
   const stage = createStage(canvas, { shadows: narrow.matches ? 1024 : 2048 })
   const play = await newPlayer(stage, bytes, clips, objects)
+  const finish = surfaceFinish(stage.studio, play.actors)
   const x = play.state
   let m,
     playing = false,
@@ -329,14 +331,14 @@ export async function boot(bytes) {
     show()
   }
   function controls() {
-    const pair = x.pair && m.partner && !x.showTarget
+    const pair = x.pair && pairable(m) && !x.showTarget
     pressed('left', x.hand === 'l' && !pair)
     pressed('right', x.hand === 'r' && !pair)
     pressed('pair', pair)
     pressed('showProp', x.prop)
     pressed('showWrist', x.wrist)
     pressed('custom', x.showTarget)
-    by('pair').hidden = !m.partner || x.showTarget
+    by('pair').hidden = !pairable(m) || x.showTarget
     by('showProp').hidden = !m.prop || x.showTarget
     by('custom').hidden = !play.custom()
     for (const s of ['l', 'r'])
@@ -353,7 +355,7 @@ export async function boot(bytes) {
     const old = x.id
     x.id = id
     if (!preserve) x.frame = keyframes[id] ?? round(m.frames * 0.44)
-    x.pair = !!m.partner
+    x.pair = pairable(m)
     by('family').textContent = m.parts
       ? 'Climbing  /  Sequence'
       : m.group +
@@ -435,7 +437,7 @@ export async function boot(bytes) {
           c.label +
           '<em>' +
           frameLabel(c.frames - 1) +
-          (c.loop ? ' · Cycle' : c.partner ? ' · Pair' : '') +
+          (c.loop ? ' · Cycle' : pairable(c) ? ' · Pair' : '') +
           '</em></span>'
         b.dataset.key = c.id
         buttons.set(c.id, b)
@@ -518,7 +520,7 @@ export async function boot(bytes) {
   click('help', () =>
     modal(
       'Playback controls',
-      '<p>Choose an action, then press Play. Use the timeline or the event list to inspect a pose.</p><ul><li>Space plays or pauses. Left and right step one frame. Home and End jump to the first and last frame.</li><li>Camera offers orbit, pan and zoom buttons. You can also drag to orbit, Shift-drag to pan and scroll or pinch to zoom.</li><li>With the hand view focused, use arrows to orbit, Shift and arrows to pan, plus and minus to zoom and R to reset.</li></ul><p>Each download includes 15 finger tracks for the selected hand. Add the wrist if needed. The objects are visual references.</p>'
+      '<p>Choose an action, then press Play. Use the timeline or the event list to inspect a pose.</p><ul><li>Space plays or pauses. Left and right step one frame. Home and End jump to the first and last frame.</li><li>Camera offers orbit, pan and zoom buttons. You can also drag to orbit, Shift-drag to pan and scroll or pinch to zoom.</li><li>With the hand view focused, use arrows to orbit, Shift and arrows to pan, plus and minus to zoom and R to reset.</li></ul><p>Pair shows how two hands work together. Choose Left or Right to isolate a hand. Props, arm movement and contact effects are part of the preview. Clip exports include the selected hand’s 15 finger tracks and optional wrist motion.</p>'
     )
   )
   setupImports(play, choose)
@@ -677,10 +679,10 @@ export async function boot(bytes) {
   observer.observe(port)
   function draw() {
     play.apply()
-    finishStage(play.root)
+    finish()
     const focus = v(...play.focus()).add(pan)
     const k = port.clientWidth
-    const size = look.span * zoom * (k < 620 ? (m.partner && x.pair ? 1.1 : 0.95) : k < 925 ? 1.13 : 1.065)
+    const size = look.span * zoom * (k < 620 ? (pairable(m) && x.pair ? 1.1 : 0.95) : k < 925 ? 1.13 : 1.065)
     const f = stage.camera.aspect
     const off = k < 620 ? 0.017 : k < 925 ? 0.083 : 0.056
     const axis = v(
@@ -693,7 +695,7 @@ export async function boot(bytes) {
       .normalize()
       .applyAxisAngle(axis, -look.roll)
     const horizontal = new T.Vector3().crossVectors(up, axis).normalize()
-    focus.addScaledVector(horizontal, -size * (k >= 680 && (!m.partner || !x.pair) ? 0.052 : 0))
+    focus.addScaledVector(horizontal, -size * (k >= 680 && (!pairable(m) || !x.pair) ? 0.052 : 0))
     focus.addScaledVector(up, (size * off) / min(1.45, f))
     stage.frame({ ...look, span: size, focus: focus.toArray() })
     by('time').value = x.frame

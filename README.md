@@ -4,7 +4,9 @@
 
 Handcraft gives you 64 reusable actions for each hand. Each take has 15 finger tracks and a separate wrist layer. Keep your character’s reach and body motion, then add the grip.
 
-Try [hooking a ring](https://kevintngo.github.io/handcraft/#Loop), [passing it between hands](https://kevintngo.github.io/handcraft/#OfferRing), or [catching a ledge after a slip](https://kevintngo.github.io/handcraft/#CatchAndRecover). Step through the contact frames, hide the object, or fit a skinned GLB. Your character stays in your browser.
+Try [pulling a rope](https://kevintngo.github.io/handcraft/#AdvanceLine), [drawing with a stylus](https://kevintngo.github.io/handcraft/#Stylus), or [tossing a ball](https://kevintngo.github.io/handcraft/#Toss). Step through contact frames, hide the object, or fit a skinned GLB. Your character stays in your browser.
+
+**Pair** stages both hands together. The demo adds arm movement, contact adjustments and prop motion. Clip exports preserve the original finger tracks and optional wrist layer for one hand.
 
 ### Use the library
 

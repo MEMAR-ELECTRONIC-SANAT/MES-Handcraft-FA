@@ -43,8 +43,8 @@ export const keyframes = {
   Token: 101,
   Stylus: 84,
   Feed: 72,
-  Catch: 83,
-  Toss: 48,
+  Catch: 17,
+  Toss: 26,
   Cover: 80,
   RollGrip: 65,
   CatchAndRecover: 274,
@@ -109,11 +109,11 @@ export function view(m, side, pair, custom = false) {
     Cup: [2.5, 0.64, 0.17, 0.314],
     Line: [2.47, 0.42, -0.11, 0.356],
     Feed: [2.16, 0.61, -0.18, 0.361],
-    Pinch: [2.04, 0.3, -0.35, 0.29],
+    Pinch: [2.34, 0.262, -0.454, 0.275],
     Card: [2.32, 0.23, 0.25, 0.319],
     Token: [2.34, -0.33, 0.13, 0.322],
     Dial: [2.76, 0.48, -0.53, 0.336],
-    Cover: [0.48, 0.71, 0.73, 0.378],
+    Cover: [0.524, 0.374, 0.68, 0.377],
     Catch: [2.17, 0.34, 0.33, 0.372],
     Crimp: [1.21, -0.45, 0.12, 0.347],
     Nub: [2.25, 0.46, 0.22, 0.321],
@@ -123,7 +123,7 @@ export function view(m, side, pair, custom = false) {
     Press: [1.34, 0.39, 0.01, 0.356],
     Swipe: [0.49, 0.83, 0.28, 0.37],
     ThumbSlide: [0.82, 0.78, 0.45, 0.375],
-    Drum: [1.21, -0.36, 1.44, 0.37],
+    Drum: [0.963, -0.471, 1.43, 0.346],
     ZoomIn: [0.63, 0.23, 0.63, 0.381],
     ZoomOut: [1.27, 0.52, 1.51, 0.382],
     Point: [0.16, 0.27, 0.29, 0.368],
@@ -147,6 +147,19 @@ export function view(m, side, pair, custom = false) {
       else if (layout === 'cap') [yaw, pitch, roll, span] = [1.36, 0.49, 1.33, 0.552]
       else [yaw, pitch, roll, span] = [1.12, -0.21, 1.27, layout === 'bar' ? 0.539 : 0.595]
     } else [yaw, pitch, roll, span] = [2.32, 0.51, -0.25, 0.382]
+  }
+  if (!custom && id === 'Stylus')
+    return {
+      azimuth: 2.835,
+      pitch: side === 'r' ? -0.35 : 0.35,
+      roll: side === 'r' ? 2.273 : Math.PI - 2.273,
+      span: 0.313
+    }
+  if (!custom && (id === 'Toss' || id === 'Catch'))
+    return { azimuth: 0, pitch: 0.255, roll: 0, span: pair ? 0.56 : 0.521 }
+  if (!custom && m.synchronization?.layout === 'line') {
+    const sign = (side === 'r' ? 1 : -1) * (m.synchronization.role ? -1 : 1)
+    return { azimuth: 0.88, pitch: -0.42 * sign, roll: 1.601 * sign, span: pair ? 0.49 : 0.376 }
   }
   if (custom) span = 0.338
   const sign = side === 'r' ? 1 : -1

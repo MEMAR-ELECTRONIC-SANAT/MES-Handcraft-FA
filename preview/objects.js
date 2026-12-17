@@ -1,7 +1,7 @@
+import { singleRope } from './rope.js'
 import { T, v } from './studio.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-const pi = Math.PI,
-  tau = 2 * pi
+const pi = Math.PI
 const metal = 0xabada9,
   rose = 0xc6814b,
   graphite = 0x282f39,
@@ -71,30 +71,16 @@ function striped(parent, s) {
     }
     return
   }
-  if (f === 'rope' || f === 'line') {
-    rod(r - 0.75, h, 0, 0x75351f, 0.03, 0.89)
-    for (let j = 0; j < 10; j++) {
-      const pts = []
-      for (let i = 0; i <= 196; i++) {
-        const a = tau * (j / 10 + ((f === 'line' ? 4.55 : 2.95) * i) / 196)
-        pts.push(v((r - 1.04) * Math.cos(a), h * (i / 196 - 0.5), (r - 1.04) * Math.sin(a)))
-      }
-      part(
-        new T.TubeGeometry(new T.CatmullRomCurve3(pts), 195, 1.022, 7, false),
-        j % 4 === 0 ? 0xf3d6a9 : 0xcb6133,
-        0.025,
-        0.8
-      )
-    }
-    return
-  }
+  if (f === 'rope') return singleRope(parent, r)
+  if (f === 'line') return
   if (f === 'stylus') {
-    rod(r, h - 18, 4.5, 0xcf652c, 0.39, 0.31)
-    rod(r, h * 0.21, -h * 0.23, graphite, 0.28, 0.63)
-    for (let i = -1; i <= 1; i++) rod(r + 0.01, 1, -h * 0.245 + 2.6 * i, i === 0 ? metal : ink)
-    rod(r, 10, h / 2 - 5, 0xd3cbbb, 0.73, 0.26)
-    rod(r - 0.71, 2, h / 2 - 1, graphite)
-    part(new T.CylinderGeometry(r, 0.62, 13.49, 36), 0xc9cecc, 0.6, 0.21, [0, -h / 2 + 6.75, 0])
+    rod(r - 0.055, h - 21, -3.25, 0xd47a32, 0.19, 0.36)
+    rod(r, 25, 28, graphite, 0.22, 0.58).material.name = 'Rubber'
+    for (let i = -1; i <= 1; i++) rod(r + 0.012, 0.82, 35 + 2.51 * i, i === 0 ? metal : ink)
+    rod(r, 8.2, -h / 2 + 4.28, 0x9d9584, 0.71, 0.29)
+    rod(r - 0.72, 1.2, -h / 2 + 0.6, graphite)
+    part(new T.CylinderGeometry(1.02, r, 11.6, 48), 0xb6986b, 0.48, 0.32, [0, 63.55, 0])
+    part(new T.CylinderGeometry(0.2, 1.03, 2.15, 32), ink, 0.21, 0.51, [0, 70.425, 0])
     return
   }
   if (['token', 'coin', 'disk'].includes(f)) {
@@ -109,7 +95,8 @@ function striped(parent, s) {
   }
   const rubber = f === 'grip' || f === 'wheel' || f === 'cap'
   rod(r - 0.14, h, 0, graphite, 0.59, 0.44)
-  rod(r, h - 31.4, 0, rubber ? graphite : slate, rubber ? 0.17 : 0.67, rubber ? 0.61 : 0.32)
+  rod(r, h - 31.4, 0, rubber ? graphite : slate, rubber ? 0.17 : 0.67, rubber ? 0.61 : 0.32).material.name =
+    rubber ? 'Rubber' : 'Enamel'
   for (const k of [1, -1]) {
     const end = h / 2
     for (const [at, wid, col] of [
@@ -146,13 +133,14 @@ function orb(parent, s) {
   const r = s.size[0],
     small = s.style === 'bead',
     dial = s.style === 'knob'
-  part(
+  const globe = part(
     new T.SphereGeometry(r, 64, 44),
     small ? 0xe69b52 : dial ? slate : 0xb94826,
     small ? 0.74 : dial ? 0.56 : 0.11,
     small ? 0.18 : 0.386
   )
-  if (!small) {
+  globe.material.name = small ? 'Bronze' : dial ? 'Enamel' : s.style === 'slab' ? 'Stone' : 'Leather'
+  if (!small && s.style !== 'slab') {
     for (let j = 0; j < (dial ? 3 : 2); j++) {
       const o = circle([0, 0, 0], r - 0.315, 0.38, j === 0 ? ivory : graphite, 0.42, 0.44)
       o.rotation.set(j * 0.53, j * 1.35 + 0.182, 0)
@@ -174,6 +162,8 @@ function block(parent, s) {
     edge ? 0.025 : 0.43,
     edge ? 0.73 : 0.36
   )
+  if (edge) body.material.name = 'Stone'
+  if (shell) body.material.name = 'Leather'
   if (plate) {
     for (const z of [-1, 1]) {
       box([8, 4, z * (d / 2 - 0.14)], [12, 17, 0.36], 0.17, 0xf0c075, 0.68)
@@ -253,9 +243,9 @@ export function buildProp(s) {
   const { part, circle } = kit(node)
   const secondary = (s.parts || []).map((o) => buildProp(o))
   for (const part of secondary) holder.add(part.node)
-  let dots
+  let dots, braid
   if (s.kind === 'orb') orb(node, s)
-  if (s.kind === 'rod') striped(node, s)
+  if (s.kind === 'rod') braid = striped(node, s)
   if (s.kind === 'block') dots = block(node, s)
   if (s.kind === 'loop') {
     const [r, t] = s.size
@@ -266,7 +256,8 @@ export function buildProp(s) {
     }
   }
   const row = []
-  function sample(frame, side, pads) {
+  function sample(frame, side, pads, id) {
+    braid?.(frame, id)
     for (const part of secondary) part.sample(frame, side, pads)
     holder.scale.set(0.001, 0.001, side === 'r' ? -0.001 : 0.001)
     const data = s.path

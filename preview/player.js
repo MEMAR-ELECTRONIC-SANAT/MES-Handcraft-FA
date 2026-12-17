@@ -1,3 +1,6 @@
+import { pairable, handSign, wave, load } from './contact.js'
+import { dynamics, carry } from './dynamics.js'
+import { ballMotion, companion, fitSleeve } from './ball.js'
 import { T, v, parse, prepare } from './studio.js'
 import { pack, motions, unpack } from '../retarget/glb.js'
 import { adapter } from '../retarget/adapter.js'
@@ -117,7 +120,10 @@ function driveRing(entry, role, side, f) {
     at.set(0.041 + 0.075 * ease(f, 23, 173), 0.014 * fade(f, 29, 91, 119, 189), 0)
   }
   if (entry.layout === 'bar') {
-    at.set(0.099 + 0.017 * fade(f, 89, 136, 149, 190), 0, -0.064 + 0.055 * fade(f, 93, 125, 153, 188))
+    const tension = load(f, 93, 126, 153, 188)
+    const rebound = 0.0035 * (wave(f, 125, 9) - wave(f, 188, 6))
+    turn.setFromAxisAngle(v(1, 0, 0), sign * (role ? -1 : 1) * 0.033 * tension)
+    at.set(0.099 + 0.017 * tension, 0, -0.064 + 0.055 * tension - rebound)
   }
   if (entry.layout === 'line') {
     at.set(0.105, 0, -0.043)
@@ -182,6 +188,11 @@ export async function newPlayer(stage, bytes, catalog, props) {
     const tips = keys.map((k) => by(k + '_03'))
     actors[side] = { side, fore, hand, shell, tips, rest: fore.quaternion.clone(), extras: new Map() }
   }
+  for (const side of 'lr') {
+    sample(anim.get(lookup.get('Rest').handClips[side]), nodes, 18)
+    actors[side].restPose = fitSleeve(actors[side])
+  }
+  const forces = dynamics(root, actors)
   function item(id, side, s) {
     const actor = actors[side]
     if (!actor.extras.has(id)) {
@@ -202,10 +213,11 @@ export async function newPlayer(stage, bytes, catalog, props) {
     fore.quaternion.copy(rest)
     if (!s) return
     const p = item(m.id, side, s)
-    p.sample(f, side, nearestPad(s, f))
+    p.sample(f, side, nearestPad(s, f), m.id)
     const sync = m.synchronization
-    const double = pair && sync
-    p.holder.visible = state.prop && (!double || sync.role === 0 || sync.layout === 'cap')
+    const double = sync && (pair || sync.layout === 'line' || sync.layout === 'cap')
+    p.holder.visible =
+      state.prop && sync?.layout !== 'line' && (!double || sync.role === 0 || sync.layout === 'cap')
     const pos = p.node.position.clone().multiply(p.holder.scale)
     const home = v(...s.center)
       .multiply(p.holder.scale)
@@ -230,22 +242,20 @@ export async function newPlayer(stage, bytes, catalog, props) {
       }
       fore.quaternion.copy(pivot).multiply(rest).multiply(q1.copy(hand.quaternion).invert())
     } else if (m.id === 'Toss' || m.id === 'Catch') {
-      fore.position.z += (m.id === 'Toss' ? 0.024 : -0.023) * fade(f, 36, 61, 70, 95)
       return
     } else {
-      const load = fade(f / (m.frames - 1), 0.31, 0.43, 0.59, 0.76)
       const manual = pos.clone().applyQuaternion(hand.quaternion).applyQuaternion(rest)
-      desired = home.clone().lerp(manual, load * 0.79)
-      desired.z += load * (m.id === 'Case' ? 0.045 : 0.021)
+      desired = carry(m.id, f, home, manual)
     }
     fore.position.copy(desired).sub(pos.applyQuaternion(hand.quaternion).applyQuaternion(fore.quaternion))
   }
   function apply(id = state.id, frame = state.frame, side = state.hand) {
     const m = lookup.get(id)
     const f = clamp(frame, 0, m.frames - 1)
-    const pair = state.pair && m.partner && !state.showTarget
+    const pair = state.pair && pairable(m) && !state.showTarget
     for (const a of Object.values(actors)) {
       a.shell.visible = false
+      a.restPose.casing.visible = false
       for (const o of a.extras.values()) o.holder.visible = false
     }
     if (target && state.showTarget) {
@@ -258,8 +268,15 @@ export async function newPlayer(stage, bytes, catalog, props) {
     } else {
       if (target) for (const o of Object.values(target.variants)) o.model.visible = false
       role(m, side, f, pair)
-      if (pair) role(lookup.get(m.partner), opposite(side), f, true)
+      if (m.id === 'Catch' || m.id === 'Toss') {
+        if (pair) {
+          const [id2, frame2] = companion(m.id, f)
+          role(lookup.get(id2), opposite(side), frame2, false)
+        }
+        ballMotion(actors, m, f, side, pair, state)
+      } else if (pair) role(lookup.get(m.partner), opposite(side), f, true)
     }
+    forces.apply(m, f, side, pair, state)
     stage.studio.updateMatrixWorld(true)
     return m
   }
@@ -323,6 +340,22 @@ export async function newPlayer(stage, bytes, catalog, props) {
     const blend = palm.lerp(mid, 0.565)
     const duet = state.pair && m.partner && !state.showTarget
     if (state.showTarget) return [0.057, 0, -0.018]
+    if (m.id === 'Toss' || m.id === 'Catch') {
+      return state.pair ? [0, -0.015, 0] : [-0.105 * handSign(state.hand), -0.022, 0]
+    }
+    if (m.synchronization?.layout === 'line')
+      return [
+        0.08,
+        duet ? -0.034 * handSign(state.hand) * (m.synchronization.role ? -1 : 1) : palm.y * 0.7,
+        -0.04
+      ]
+    if (m.id === 'Stylus') return [0.114, 0.066 * handSign(state.hand), -0.052]
+    if (m.id === 'Pinch') return [0.105, 0.021 * handSign(state.hand), -0.046]
+    if (m.id === 'Cover') return [0.103, 0.012 * handSign(state.hand), -0.032]
+    if (m.id === 'Drum') return [0.112, 0, -0.045]
+    if (m.group === 'Climbing') return blend.lerp(v(0.087, 0, -0.02), 0.68).toArray()
+    if (m.id === 'Loop' || m.id === 'Case')
+      return blend.lerp(m.id === 'Loop' ? v(0.079, 0, -0.055) : v(0.081, 0, -0.02), 0.75).toArray()
     if (duet) {
       const o = actors[opposite(state.hand)].hand.getWorldPosition(v())
       return blend
@@ -345,6 +378,7 @@ export async function newPlayer(stage, bytes, catalog, props) {
     source,
     anim,
     apply,
+    ropeClearance: forces.clearance,
     focus,
     importRig,
     remove,

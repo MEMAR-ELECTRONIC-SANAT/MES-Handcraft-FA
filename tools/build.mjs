@@ -24,15 +24,26 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171a20">
 <meta name="description" content="Explore, retarget and export 64 independent hand motions, from a fingertip tap to a climbing recovery.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; connect-src blob: data:; worker-src blob:">
-<link rel="icon" type="image/svg+xml" href="${icon}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src blob: data:; worker-src blob:">
+<link rel="canonical" href="https://kevintngo.github.io/handcraft/">
+<link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Handcraft">
+<meta property="og:site_name" content="Handcraft">
+<meta property="og:title" content="Handcraft · Hand animation library">
 <meta property="og:description" content="Explore 64 hand animations in 3D. Fit your rig and export finger and wrist motion.">
 <meta property="og:image" content="https://kevintngo.github.io/handcraft/cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1800">
+<meta property="og:image:height" content="945">
 <meta property="og:image:alt" content="A porcelain hand with flexible graphite joints curls around a bronze ring.">
 <meta property="og:url" content="https://kevintngo.github.io/handcraft/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Handcraft · Hand animation library">
+<meta name="twitter:description" content="Explore 64 hand animations in 3D. Fit your rig and export finger and wrist motion.">
+<meta name="twitter:image" content="https://kevintngo.github.io/handcraft/cover.jpg">
+<meta name="twitter:image:alt" content="A porcelain hand with flexible graphite joints curls around a bronze ring.">
 <title>Handcraft · Hand animation library</title>
 <style>${read('theme.css')}</style>
 </head>
@@ -60,6 +71,8 @@ ${fs.readFileSync('NOTICE', 'utf8')}</template>
 </html>`
 const dest = 'dist/index.html'
 fs.mkdirSync('dist', { recursive: true })
-fs.copyFileSync('preview/cover.jpg', 'dist/cover.jpg')
+for (const file of ['cover.jpg', 'favicon.ico', 'apple-touch-icon.png'])
+  fs.copyFileSync('preview/' + file, 'dist/' + file)
+fs.copyFileSync('preview/art.svg', 'dist/favicon.svg')
 fs.writeFileSync(dest, html)
 console.log(dest, (Buffer.byteLength(html) / 1048576).toFixed(1) + ' MiB')

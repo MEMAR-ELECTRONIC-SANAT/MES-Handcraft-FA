@@ -1,5 +1,6 @@
 import { unpack, pack, motions } from '../retarget/glb.js'
 import recipe from '../examples/recover.json' with { type: 'json' }
+import { localizeText } from './fa.js'
 
 export function sequence(source, catalog, props) {
   const anim = motions(source)
@@ -18,7 +19,7 @@ export function sequence(source, catalog, props) {
     path.push(...s.path.slice(i ? 1 : 0))
     for (const e of m.events) {
       const hit = start + e.frame
-      if (i === recipe.sync.part && e.label === recipe.sync.event) localSyncFrame = hit
+      if (i === recipe.sync.part && localizeText(e.label) === localizeText(recipe.sync.event)) localSyncFrame = hit
       events.push({ ...e, frame: hit, action: m.id, part: i })
     }
     for (const w of m.contacts)

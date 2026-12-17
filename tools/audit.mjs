@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { player, takes, props, sample } from './runtime.mjs'
-import { gaps, shape, nearestTips, fingertip } from './contacts.mjs'
+import { contactWindows, gaps, shape, nearestTips, fingertip } from './contacts.mjs'
 const { min, max } = Math
 let tests = 0,
   frames = 0,
+  subframes = 0,
   count = 0,
   largest = 0,
   deepest = 0,
@@ -18,14 +19,18 @@ for (const { m, hand, name } of takes(process.argv.slice(2))) {
     angle = 0
   const last = new Map()
   count++
-  for (let f = 0; f < m.frames; f++) {
+  const contacts = contactWindows(m, def)
+  const step = ['rope', 'line'].includes(def?.style) ? 0.25 : 1
+  for (let f = 0; f <= m.frames - 1; f += step) {
     sample(f)
-    frames++
+    if (Number.isInteger(f)) frames++
+    else subframes++
     for (const actor of Object.values(player.actors)) {
       if (!actor.shell.visible) continue
       actor.fore.traverse((b) => {
         if (!b.isBone) return
         assert(b.matrixWorld.elements.every(Number.isFinite), name + ' ' + f + ' ' + b.name)
+        if (!Number.isInteger(f)) return
         if (last.has(b)) angle = max(angle, b.quaternion.angleTo(last.get(b)))
         else last.set(b, b.quaternion.clone())
         last.get(b).copy(b.quaternion)
@@ -62,7 +67,7 @@ for (const { m, hand, name } of takes(process.argv.slice(2))) {
       o.holder.visible || def.style === 'line'
         ? o.node
         : player.actors[hand === 'r' ? 'l' : 'r'].extras.get(m.partner).node
-    check(node, def, m.contacts)
+    check(node, def, contacts)
     if (m.prop.partContacts) check(o.holder.children[1], def.parts[0], m.prop.partContacts)
   }
   const format = ([n, f, d]) => n.toFixed(3) + '@' + f + '-' + d
@@ -76,5 +81,5 @@ for (const { m, hand, name } of takes(process.argv.slice(2))) {
       ((angle * 180) / Math.PI).toFixed(1) + '°'
     )
 }
-console.log({ count, frames, tests, pinches, largest, deepest, ropeGap })
+console.log({ count, frames, subframes, tests, pinches, largest, deepest, ropeGap })
 assert(largest < 0.4 && deepest > -0.15 && ropeGap < 0.12)

@@ -75,8 +75,8 @@ function striped(parent, s) {
   if (f === 'line') return
   if (f === 'stylus') {
     rod(r - 0.055, h - 21, -3.25, 0xd47a32, 0.19, 0.36)
-    rod(r, 25, 28, graphite, 0.22, 0.58).material.name = 'Rubber'
-    for (let i = -1; i <= 1; i++) rod(r + 0.012, 0.82, 35 + 2.51 * i, i === 0 ? metal : ink)
+    rod(r, 30, 39, graphite, 0.22, 0.58).material.name = 'Rubber'
+    for (let i = -1; i <= 1; i++) rod(r + 0.012, 0.82, 28 + 2.51 * i, i === 0 ? metal : ink)
     rod(r, 8.2, -h / 2 + 4.28, 0x9d9584, 0.71, 0.29)
     rod(r - 0.72, 1.2, -h / 2 + 0.6, graphite)
     part(new T.CylinderGeometry(1.02, r, 11.6, 48), 0xb6986b, 0.48, 0.32, [0, 63.55, 0])
@@ -92,6 +92,22 @@ function striped(parent, s) {
       rod(r * 0.23, 0.11, k * (h / 2 - 0.013), 0xad6e36)
     }
     return
+  }
+  if (h === 308) {
+    for (const k of [-1, 1]) {
+      rod(13.2, 38, k * 169, metal, 0.72, 0.25)
+      rod(22, 7, k * 150, ink, 0.54, 0.42)
+      rod(71, 24, k * 166, 0x28333a, 0.52, 0.43)
+      rod(72, 15, k * 166, 0x161f26, 0.23, 0.57).material.name = 'Rubber'
+      rod(66, 2, k * 178, slate, 0.59)
+      rod(58, 1.8, k * 179, 0x21292d, 0.48)
+      rod(48, 1.3, k * 180, 0x5d6461, 0.51)
+      rod(46, 1.2, k * 181, 0x293339, 0.54)
+      rod(23, 2, k * 182, orange, 0.58)
+      rod(21, 4, k * 183, metal, 0.76)
+      rod(13, 5, k * 185, ink, 0.48)
+      rod(8, 1.4, k * 187.5, slate, 0.7)
+    }
   }
   const rubber = f === 'grip' || f === 'wheel' || f === 'cap'
   rod(r - 0.14, h, 0, graphite, 0.59, 0.44)
@@ -174,6 +190,28 @@ function block(parent, s) {
     return
   }
   if (shell) {
+    const trim = 0x2e383d
+    for (const k of [-1, 1]) {
+      box([0, k * 65, 33], [20, 10, 80], 3.2, trim, 0.62)
+      box([0, k * 60, 0], [30, 10, 28], 4, 0x545e61, 0.74)
+      box([0, k * 65, 72], [27, 18, 10], 3, graphite, 0.52)
+      box([0, k * 65, 64], [21, 10.5, 2.8], 1, 0xad6845, 0.63)
+      for (const sx of [-1, 1]) {
+        box([sx * 43, k * 61, 111], [5, 15, 66], 2, trim, 0.66)
+        box([sx * 45, k * 43, 95], [3.9, 21, 25], 1.8, metal, 0.77)
+        box([sx * 47.1, k * 43, 97], [1.3, 15, 15], 0.6, ink, 0.5)
+        box([sx * 47.55, k * 43, 95], [1.2, 12, 8], 0.5, 0xd08d58, 0.59)
+      }
+    }
+    box([0, 0, 85], [92, 166, 20], 6, 0x5a6568, 0.62)
+    box([0, 0, 96], [89, 163, 5], 2.2, ink, 0.4)
+    box([0, 0, 119], [91, 165, 43], 6, 0x424c50, 0.53)
+    box([0, 0, 142], [92, 166, 10], 4, 0x22292e, 0.62)
+    for (const sx of [-1, 1]) {
+      box([sx * 45.2, 0, 116], [1.8, 46, 21], 0.8, 0x1b2227, 0.49)
+      for (let j = 0; j < 5; j++)
+        box([sx * 46.1, j * 7 - 14, 116], [0.7, 3, 11], 0.3, j === 0 ? orange : 0x778184, 0.59)
+    }
     for (const k of [-1, 1]) {
       box([0, k * (h / 2 - 10), -d / 2 + 0.19], [w - 8, 4.7, 0.44], 0.18, 0xeb7031)
       disk([0, k * (h / 2 - 13.6), -d / 2 + 0.26], 2.36, 0.56, 0x17181b)

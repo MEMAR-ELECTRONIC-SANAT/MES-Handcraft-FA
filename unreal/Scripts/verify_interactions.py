@@ -49,6 +49,12 @@ for clip in index['clips']:
                     scale = joint.scale3d
                     delta = math.dist((sx, sz, sy), (scale.x, scale.y, scale.z))
                     scale_errors[i] = max(delta, scale_errors[i])
+                elif '_03_' in key:
+                    sx, sy, sz = data['tracks'][key][f][4:]
+                    scale = joint.scale3d
+                    delta = math.dist((sy, sx, sz), (scale.x, scale.y, scale.z))
+                    assert delta < .005, (name, key, f, (sy, sx, sz), scale, delta)
+                    scale_errors[i] = max(delta, scale_errors[i])
             if not f:
                 for key in index['bones'].keys() - targets.keys():
                     scale = ext.get_bone_pose(pose, key, ue.AnimPoseSpaces.WORLD).scale3d

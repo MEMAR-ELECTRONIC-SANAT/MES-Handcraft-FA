@@ -1,14 +1,76 @@
 import { T, v } from './studio.js'
 import { add, s, sin, cos, PI, handSign } from './contact.js'
 
+import tripod from '../library/tripod.json' with { type: 'json' }
+const aligned = new T.Quaternion().fromArray(tripod.orientation)
+const rest = [
+  [-6, 18, 4, 26, 17],
+  [1, 22, 2, 31, 19],
+  [6, 28, -5, 43, 25],
+  [11, 32, -8, 43, 25],
+  [-106, -43, 10, 12, 9]
+]
+const Y = v(0, 1, 0)
+const openAxis = v(1, 0.24, -0.55)
+const seat = v(-0.065, 0.044, 0.004)
+const axis = v(...tripod.poses[2].shaft)
+  .normalize()
+  .applyQuaternion(aligned)
+const bookAngle = new T.Quaternion().setFromAxisAngle(v(1, 0, 0), -PI / 2)
+
+export function progress(line, f) {
+  const a = line ? 124 : 83,
+    b = line ? 144 : 105
+  const u = Math.min(1, Math.max(0, (f - a) / (b - a)))
+  const edge = 0.18
+  if (u < edge) return (u * u) / (2 * edge * (1 - edge))
+  if (u > 1 - edge) return 1 - (1 - u) ** 2 / (2 * edge * (1 - edge))
+  return (u - edge * 0.5) / (1 - edge)
+}
 function sample(line, t) {
-  const pressure =
-    (0.64 + 0.26 * sin(PI * (t * 4 - 0.06)) + 0.074 * cos(9 * t)) * s(t, 0, 0.14) * s(t, 1, 0.81)
   const a = 2 * PI * t
-  const x = line ? -0.02 + 0.045 * t : -0.029 + 0.053 * t + 0.008 * sin(2.2 * a)
-  const y = line ? -0.011 + 0.005 * sin(0.79 * PI * t) : 0.003 + 0.008 * sin(2.2 * a - 0.6) + t * 0.004
+  const pressure =
+    (line ? 0.58 + 0.17 * cos(a) : 0.62 + 0.29 * sin(a * 2.22 - 0.54) + 0.06 * cos(4 * a)) *
+    s(t, 0, 0.086) *
+    s(t, 1, 0.91)
+  const x = line ? -0.02 + 0.047 * t : -0.027 + 0.051 * t + 0.0058 * sin(2.2 * a)
+  const y = line ? -0.011 + 0.0026 * sin(PI * t) : 0.003 + 0.0051 * sin(2.2 * a - 0.6) + t * 0.0034
   return { x, y, pressure }
 }
+function flex(f) {
+  const a = progress(0, f),
+    b = progress(1, f)
+  return 0.93 * sin(4.4 * PI * a - 0.6) * s(f, 76, 83) * s(f, 116, 105) + 0.47 * sin(PI * b)
+}
+export function tripodGrip(actor, prop, f) {
+  const sign = handSign(actor.side)
+  const offset = 116 * (1 - s(f, 4, 64)) + 116 * s(f, 158, 222)
+  const open = Math.min(1, offset / 30)
+  const u = 2 + 2 * flex(f)
+  const first = Math.min(3, Math.floor(u)),
+    t = u - first
+  const a = tripod.poses[first],
+    b = tripod.poses[first + 1]
+  for (const [i, tip] of actor.tips.entries()) {
+    const values = a.bend[i].map(
+      (n, j) => (T.MathUtils.lerp(T.MathUtils.lerp(n, b.bend[i][j], t), rest[i][j], open) * PI) / 180
+    )
+    const [x, y, z, pip, dip] = values
+    tip.parent.parent.rotation.set(sign * x, sign * y, z, 'XYZ')
+    tip.parent.rotation.set(0, sign * pip, 0)
+    tip.rotation.set(0, sign * dip, 0)
+  }
+  const nib = v(...a.nib)
+    .lerp(v(...b.nib), t)
+    .addScaledVector(openAxis, offset)
+  const shaft = v(...a.shaft)
+    .lerp(v(...b.shaft), t)
+    .normalize()
+  prop.position.copy(nib).addScaledVector(shaft, 71.5)
+  prop.position.z *= -1
+  prop.quaternion.setFromUnitVectors(Y, v(-shaft.x, -shaft.y, shaft.z))
+}
+
 function stroke(parent, line) {
   const count = 128
   const geometry = new T.BufferGeometry()
@@ -60,27 +122,19 @@ function stroke(parent, line) {
 export function writing(root) {
   const book = new T.Group()
   root.add(book)
-  const n = v(-0.34, -0.77, -0.54).normalize()
-  const u = n
-    .clone()
-    .cross(v(0.37, -0.25, -0.91))
-    .normalize()
-  book.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(u, n.clone().cross(u), n))
-  book.position.set(0.148, 0.096, -0.058)
+  book.quaternion.copy(bookAngle)
   function layer(x, y, z, w, h, d, hex) {
     const plane = add(book, new T.BoxGeometry(w, h, d), hex, 0.04, 0.79)
     plane.position.set(x, y, z)
     return plane
   }
-  layer(0, 0, -0.007, 0.154, 0.115, 0.007, 0x754331).material.name = 'Leather'
-  layer(0, 0, -0.002, 0.148, 0.108, 0.003, 0xb4a080)
-  const paper = layer(0, 0, -0.0003, 0.146, 0.105, 0.0006, 0xe7decb)
+  layer(0, 0, -0.007, 0.214, 0.163, 0.007, 0x754331).material.name = 'Leather'
+  layer(0, 0, -0.002, 0.208, 0.158, 0.003, 0xb4a080)
+  const paper = layer(0, 0, -0.0003, 0.206, 0.155, 0.0006, 0xe7decb)
   paper.material.name = 'Paper'
   paper.material.emissive.setRGB(0.084, 0.071, 0.059)
   const nib = (paper.material.userData.nib = v())
 
-  const seat = v(0.05, 0.011, 0.004)
-  const axis = v(0.21, 0.295, 0.94).normalize()
   const holder = new T.Group()
   holder.position.copy(seat)
   holder.quaternion.setFromUnitVectors(v(0, 1, 0), axis)
@@ -115,31 +169,42 @@ export function writing(root) {
   rim.rotation.x = PI / 2
   const draws = [stroke(book, 0), stroke(book, 1)]
   return (actor, prop, f) => {
-    root.scale.y = handSign(actor.side)
-    const steps = [
-      [86, 102],
-      [128, 143]
-    ]
-    const index = f < 115 ? 0 : 1
-    const time = steps.map(([start, end]) => s(f, start, end))
-    draws.forEach((draw, i) => draw(time[i]))
-    const a = sample(0, time[0]),
-      b = sample(1, time[1])
-    const t = s(f, 103, 126)
-    const pressure = index ? b.pressure : a.pressure
-    const lift = 0.0054 * s(f, 102, 110) * s(f, 128, 118)
-    const pt = v(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, lift + 0.00003 - pressure * 0.000025)
+    const sign = handSign(actor.side)
+    root.scale.x = sign
+    const times = [progress(0, f), progress(1, f)]
+    draws.forEach((draw, i) => draw(times[i]))
+    const a = sample(0, times[0]),
+      b = sample(1, times[1])
+    const switchLine = s(f, 106, 122)
+    const pressure = f < 114 ? a.pressure : b.pressure
+    const lift = 0.0052 * s(f, 105, 112) * s(f, 124, 116)
+    const pt = v(
+      T.MathUtils.lerp(a.x, b.x, switchLine),
+      T.MathUtils.lerp(a.y, b.y, switchLine),
+      lift + 0.000031 - pressure * 0.000026
+    )
+    const carried = s(f, 70, 83) * s(f, 156, 144)
+    const extraction = s(f, 64, 71) * s(f, 162, 155)
+    pt.lerp(seat.clone().addScaledVector(axis, 0.022 * extraction), 1 - carried)
+    pt.z += 0.031 * carried * (1 - carried)
     nib.set(pt.x, pt.y, pressure)
-    const carried = s(f, 75, 86) * s(f, 152, 143)
-    const extraction = s(f, 71, 76) * s(f, 156, 151)
-    pt.lerp(seat.clone().addScaledVector(axis, 0.024 * extraction), 1 - carried)
-    pt.z += 0.008 * carried * (1 - carried)
-    const tip = prop.localToWorld(v(0, 71.5, 0))
-    const pen = prop.getWorldPosition(v()).sub(tip).normalize()
-    const aim = axis.clone().applyQuaternion(book.quaternion)
-    aim.y *= handSign(actor.side)
-    const orient = new T.Quaternion().setFromUnitVectors(pen, aim).slerp(new T.Quaternion(), carried)
-    actor.fore.position.sub(tip).applyQuaternion(orient).add(book.localToWorld(pt))
-    actor.fore.quaternion.premultiply(orient)
+    const yaw =
+      0.081 * (times[0] - 0.5) * s(f, 77, 84) * s(f, 115, 105) +
+      0.061 * (times[1] - 0.5) * s(f, 117, 124) * s(f, 150, 144)
+    const grip = new T.Quaternion().setFromAxisAngle(v(0, 0, 1), yaw).multiply(aligned)
+    const target = bookAngle.clone().multiply(grip)
+    if (sign < 0)
+      target.setFromRotationMatrix(
+        new T.Matrix4()
+          .makeScale(-1, 1, 1)
+          .multiply(new T.Matrix4().makeRotationFromQuaternion(target))
+          .multiply(new T.Matrix4().makeScale(1, 1, -1))
+      )
+    const localTip = v(0, 71.5, 0)
+      .applyQuaternion(prop.quaternion)
+      .add(prop.position)
+      .multiply(prop.parent.scale)
+    actor.fore.position.copy(book.localToWorld(pt)).sub(localTip.applyQuaternion(target))
+    actor.fore.quaternion.copy(target).multiply(actor.hand.quaternion.clone().invert())
   }
 }

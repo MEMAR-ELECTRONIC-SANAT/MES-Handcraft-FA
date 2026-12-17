@@ -35,13 +35,13 @@ export const keyframes = {
   Handle: 76,
   Loop: 102,
   Line: 73,
-  Cup: 90,
+  Cup: 101,
   Pinch: 83,
   Card: 68,
-  Case: 92,
+  Case: 114,
   Dial: 69,
   Token: 101,
-  Stylus: 84,
+  Stylus: 96,
   Feed: 72,
   Catch: 17,
   Toss: 26,
@@ -58,8 +58,8 @@ export const keyframes = {
   Nub: 94,
   OfferRing: 105,
   ReceiveRing: 117,
-  CarryBar: 112,
-  HelpLift: 155,
+  CarryBar: 135,
+  HelpLift: 135,
   AdvanceLine: 33,
   FollowLine: 119,
   SteadyTube: 70,
@@ -106,7 +106,6 @@ export function view(m, side, pair, custom = false) {
   const angles = {
     Loop: [2.28, 0.55, 0.36, 0.381],
     Handle: [2.28, 0.37, -0.4, 0.369],
-    Cup: [2.5, 0.64, 0.17, 0.314],
     Line: [2.47, 0.42, -0.11, 0.356],
     Feed: [2.16, 0.61, -0.18, 0.361],
     Pinch: [2.34, 0.262, -0.454, 0.275],
@@ -148,12 +147,25 @@ export function view(m, side, pair, custom = false) {
       else [yaw, pitch, roll, span] = [1.12, -0.21, 1.27, layout === 'bar' ? 0.539 : 0.595]
     } else [yaw, pitch, roll, span] = [2.32, 0.51, -0.25, 0.382]
   }
+  if (!custom && (id === 'Cup' || id === 'Case')) {
+    const az = id === 'Cup' ? 2.36 : 1.04
+    return {
+      azimuth: side === 'l' ? Math.PI - az : az,
+      pitch: id === 'Cup' ? 0.014 : 0.14,
+      roll: 0,
+      span: id === 'Cup' ? 0.375 : 0.493
+    }
+  }
+  if (!custom && id === 'Loop')
+    return { azimuth: side === 'l' ? 1.07 : 2.071, pitch: 0.125, roll: 0, span: 0.455 }
+  if (!custom && m.synchronization?.layout === 'bar')
+    return { azimuth: 1.22, pitch: 0.174, roll: 0, span: 0.59 }
   if (!custom && id === 'Stylus')
     return {
-      azimuth: 2.835,
-      pitch: side === 'r' ? -0.35 : 0.35,
-      roll: side === 'r' ? 2.273 : Math.PI - 2.273,
-      span: 0.313
+      azimuth: side === 'r' ? -0.164 : 0.164,
+      pitch: 0.54,
+      roll: 0,
+      span: 0.27
     }
   if (!custom && (id === 'Toss' || id === 'Catch'))
     return { azimuth: 0, pitch: 0.255, roll: 0, span: pair ? 0.56 : 0.521 }

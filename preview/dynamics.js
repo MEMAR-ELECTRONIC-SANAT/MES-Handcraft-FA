@@ -59,9 +59,6 @@ function touch(scene, a, id, f, sign) {
   a.fore.position.z -= depth
 }
 const lifts = {
-  Loop: [76, 95, 111, 131, 0.028],
-  Case: [76, 97, 126, 146, 0.043],
-  Cup: [74, 95, 115, 133, 0.024],
   Token: [66, 87, 115, 139, 0.018],
   Card: [61, 81, 106, 127, 0.012]
 }
@@ -71,7 +68,7 @@ export function carry(id, f, home, manual) {
   const [a, b, c, d, travel] = timing
   const held = load(f, a, b, c, d)
   const recoil = wave(f, b, 8) * held
-  const give = id === 'Case' ? 0.006 : id === 'Loop' ? 0.003 : 0.001
+  const give = 0.001
   const desired = home.clone().lerp(manual, 0.71 * held)
   desired.z += travel * held - give * recoil
   return desired
@@ -82,7 +79,18 @@ export function dynamics(root, actors) {
   function apply(m, f, side, pair, state) {
     const { id, group, synchronization: sync } = m
     const layout = sync?.layout
-    const visible = layout === 'line' ? 'AdvanceLine' : layout === 'cap' ? 'TwistCap' : id
+    const visible =
+      layout === 'bar'
+        ? 'CarryBar'
+        : layout === 'line'
+          ? 'AdvanceLine'
+          : layout === 'cap'
+            ? 'TwistCap'
+            : id === 'RollGrip'
+              ? 'Rail'
+              : group === 'Climbing' && !['Nub', 'Crimp', 'Sloper'].includes(id)
+                ? 'Jug'
+                : id
     for (const [key, g] of Object.entries(groups))
       g.visible = key === visible && state.prop && !state.showTarget
     if (state.showTarget) return
@@ -119,13 +127,6 @@ export function dynamics(root, actors) {
       const kick = wave(f, 70, 5.6)
       a.fore.position.x -= 0.0041 * kick
       a.fore.quaternion.premultiply(a.fore.quaternion.clone().setFromAxisAngle(Y, 0.033 * kick))
-    }
-    if (id === 'Loop' || id === 'Case' || id === 'Cup') {
-      const [start, end, down, rest] = lifts[id]
-      const suspended = load(f, start, end, down, rest)
-      const tilt =
-        (id === 'Loop' ? 0.072 : 0.036) * suspended * (wave(f, start + 4, 15) - 0.66 * wave(f, down, 12))
-      rotate(a.fore, prop.getWorldPosition(v()), Y, tilt)
     }
     if (group === 'Climbing') {
       const part = m.parts?.findLast((p) => p.start <= f)

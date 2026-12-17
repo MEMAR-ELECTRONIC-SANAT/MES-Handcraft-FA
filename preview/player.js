@@ -5,7 +5,9 @@ import { T, v, parse, prepare } from './studio.js'
 import { pack, motions, unpack } from '../retarget/glb.js'
 import { adapter } from '../retarget/adapter.js'
 import { sequence } from './sequence.js'
+import { effort, applyPressure, pickup, brace, seatPalm } from './pressure.js'
 import seat from '../library/seat.json' with { type: 'json' }
+import { tripodGrip } from './stylus.js'
 import { buildProp } from './objects.js'
 const PI = Math.PI,
   axis = v(0, 1, 0)
@@ -164,10 +166,13 @@ function driveRing(entry, role, side, f) {
     at.set(0.041 + 0.075 * ease(f, 23, 173), 0.014 * fade(f, 29, 91, 119, 189), 0)
   }
   if (entry.layout === 'bar') {
-    const tension = load(f, 93, 126, 153, 188)
-    const rebound = 0.0035 * (wave(f, 125, 9) - wave(f, 188, 6))
-    turn.setFromAxisAngle(v(1, 0, 0), sign * (role ? -1 : 1) * 0.033 * tension)
-    at.set(0.099 + 0.017 * tension, 0, -0.064 + 0.055 * tension - rebound)
+    const tension = load(f, 101, 129, 151, 181)
+    const rebound = tension * (0.012 * wave(f, 121, 12) - 0.005 * wave(f, 154, 9))
+    turn.setFromAxisAngle(
+      v(1, 0, 0),
+      -PI / 2 + sign * (role ? -1 : 1) * (0.038 * tension + 0.014 * wave(f, 112, 14) * tension)
+    )
+    at.set(0.099 + 0.017 * tension, -0.064 + 0.093 * tension - rebound, 0)
   }
   if (entry.layout === 'line') {
     at.set(0.105, 0, -0.043)
@@ -220,7 +225,7 @@ export async function newPlayer(stage, bytes, catalog, props) {
   const nodes = geomForActors(gl, source)
   stage.studio.add(root)
   const actors = {},
-    lookup = new Map(catalog.takes.map((a) => [a.id, a]))
+    lookup = new Map(catalog.takes.map((a) => [a.id, a.interaction ? { ...a, ...a.interaction } : a]))
   lookup.set(joined.item.id, joined.item)
   let target = null
   const state = { id: 'Loop', hand: 'r', pair: true, prop: true, wrist: true, frame: 81, showTarget: false }
@@ -263,17 +268,31 @@ export async function newPlayer(stage, bytes, catalog, props) {
       }
     }
     if (state.seat !== false) seatFingers(actors[side], m.id, f)
+    const force = state.seat === false ? 0 : effort(m, f)
     if (state.wrist) sample(anim.get(m.wristClips[side]), nodes, f)
     else hand.quaternion.identity()
     fore.position.set(0, 0, 0)
     fore.quaternion.copy(rest)
-    if (!s) return
+    if (!s) {
+      applyPressure(actors[side], m.id, f, false)
+      return
+    }
     const p = item(m.id, side, s)
     p.sample(f, side, nearestPad(s, f), m.id)
+    p.node.position.z -= seatPalm(m.id, force)
+    if (m.id === 'Stylus') tripodGrip(actors[side], p.node, f)
+    applyPressure(actors[side], m.id, f, state.seat !== false && !state.fitting)
     const sync = m.synchronization
-    const double = sync && (pair || sync.layout === 'line' || sync.layout === 'cap')
+    const lifting = ['Case', 'Cup', 'Loop'].includes(m.id)
+    if (lifting || sync?.layout === 'bar') {
+      const height = p.node.position.z - s.center[2]
+      if (height > 27) p.node.position.z -= 0.75 * (height - 27) * ease(height, 27, 66)
+    }
+    const double = sync && (pair || sync.layout === 'line' || sync.layout === 'cap' || sync.layout === 'bar')
     p.holder.visible =
-      state.prop && sync?.layout !== 'line' && (!double || sync.role === 0 || sync.layout === 'cap')
+      state.prop &&
+      sync?.layout !== 'line' &&
+      (!double || sync.role === 0 || sync.layout === 'cap' || (sync.layout === 'bar' && !pair))
     const pos = p.node.position.clone().multiply(p.holder.scale)
     const home = v(...s.center)
       .multiply(p.holder.scale)
@@ -283,6 +302,8 @@ export async function newPlayer(stage, bytes, catalog, props) {
       const { turn, at } = driveRing(sync, sync.role, side, f)
       desired = at
       fore.quaternion.copy(turn).multiply(rest).multiply(q1.copy(hand.quaternion).invert())
+    } else if (lifting) {
+      desired = pickup(actors[side], m.id, f, home)
     } else if (s.attachment === 'fixed') {
       const roll =
         m.id === 'RollGrip'
@@ -303,6 +324,7 @@ export async function newPlayer(stage, bytes, catalog, props) {
       const manual = pos.clone().applyQuaternion(hand.quaternion).applyQuaternion(rest)
       desired = carry(m.id, f, home, manual)
     }
+    if (state.wrist) brace(actors[side], m, f, force)
     fore.position.copy(desired).sub(pos.applyQuaternion(hand.quaternion).applyQuaternion(fore.quaternion))
   }
   function apply(id = state.id, frame = state.frame, side = state.hand) {
@@ -396,6 +418,10 @@ export async function newPlayer(stage, bytes, catalog, props) {
     const blend = palm.lerp(mid, 0.565)
     const duet = state.pair && m.partner && !state.showTarget
     if (state.showTarget) return [0.057, 0, -0.018]
+    if (m.id === 'Cup' || m.id === 'Case') return [0.067, m.id === 'Cup' ? -0.007 : -0.025, 0]
+    if (m.id === 'Loop') return [0.072, -0.035, 0]
+    if (m.synchronization?.layout === 'bar') return [0.071, -0.02, 0]
+    if (['Rail', 'Handle', 'RollGrip'].includes(m.id)) return [0.069, -0.005, -0.023]
     if (m.id === 'Toss' || m.id === 'Catch') {
       return state.pair ? [0, -0.015, 0] : [-0.105 * handSign(state.hand), -0.022, 0]
     }
@@ -405,13 +431,11 @@ export async function newPlayer(stage, bytes, catalog, props) {
         duet ? -0.034 * handSign(state.hand) * (m.synchronization.role ? -1 : 1) : palm.y * 0.7,
         -0.04
       ]
-    if (m.id === 'Stylus') return [0.114, 0.066 * handSign(state.hand), -0.052]
+    if (m.id === 'Stylus') return [0.028 * handSign(state.hand), 0.042, 0]
     if (m.id === 'Pinch') return [0.105, 0.021 * handSign(state.hand), -0.046]
     if (m.id === 'Cover') return [0.103, 0.012 * handSign(state.hand), -0.032]
     if (m.id === 'Drum') return [0.112, 0, -0.045]
     if (m.group === 'Climbing') return blend.lerp(v(0.087, 0, -0.02), 0.68).toArray()
-    if (m.id === 'Loop' || m.id === 'Case')
-      return blend.lerp(m.id === 'Loop' ? v(0.079, 0, -0.055) : v(0.081, 0, -0.02), 0.75).toArray()
     if (duet) {
       const o = actors[opposite(state.hand)].hand.getWorldPosition(v())
       return blend

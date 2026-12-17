@@ -166,6 +166,8 @@ def make_action(m,data):
         else:
             base=L.inverted()@quat(index['rest'][key]).inverted()
             rotations(bag,bone,[(base@quat(row)@L).normalized() for row in rows])
+            if len(rows[0])==7:
+                curve_set(bag,bone,'scale',[(row[5],row[4],row[6]) for row in rows])
     action.use_fake_user=True
     action.use_frame_range=True
     action.frame_start=0
@@ -189,7 +191,10 @@ def verify(m,data):
             if key in controls:
                 goal=xyz(row[f])
                 assert dist(pose.scale,(row[f][7],row[f][9],row[f][8]))<.0001,(key,f)
-            elif key in points:goal=xyz(points[key])
+            elif key in points:
+                goal=xyz(points[key])
+                if len(row[f])==7:
+                    assert dist(pose.scale,(row[f][5],row[f][4],row[f][6]))<.0001,(key,f)
             else:continue
             err=dist(pose.matrix.translation,goal)*10
             worst=max(worst,err)

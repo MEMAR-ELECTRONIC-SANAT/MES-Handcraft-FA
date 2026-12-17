@@ -25,7 +25,17 @@ test('lower fingers hook before loading the rope and stay seated through a slide
 
 test('full interaction exports restore the viewer and round-trip the loaded pose', async () => {
   const all = process.env.HANDCRAFT_ALL
-  const subset = ['Line', 'AdvanceLine', 'Stylus', 'Toss', 'CatchAndRecover', 'Fidget']
+  const subset = [
+    'Line',
+    'AdvanceLine',
+    'Stylus',
+    'Cup',
+    'Case',
+    'CarryBar',
+    'Toss',
+    'CatchAndRecover',
+    'Fidget'
+  ]
   for (const { m, hand, name } of takes(all ? [] : subset)) {
     const f = Math.min(m.frames - 1, 75)
     sample(f)
@@ -52,6 +62,7 @@ test('full interaction exports restore the viewer and round-trip the loaded pose
         a.fore.traverse((b) => {
           if (!b.isBone) return
           const joint = rig.scene.getObjectByName(b.name)
+          assert(joint.scale.distanceTo(b.scale) < 0.000002, name + ' ' + frame + ' ' + b.name + ' scale')
           const delta = joint.getWorldPosition(v()).distanceTo(b.getWorldPosition(v()))
           assert(delta < 0.000002, name + ' ' + frame + ' ' + b.name + ' ' + delta)
         })

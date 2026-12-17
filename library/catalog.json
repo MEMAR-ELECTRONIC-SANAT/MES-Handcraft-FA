@@ -2228,7 +2228,7 @@
       "id": "Cup",
       "label": "Cup a ball",
       "group": "Grips",
-      "description": "The hand opens wide to receive a sphere. Separate contact points steady it as the palm rolls up.",
+      "description": "The thumb closes against the fingers before the ball lifts. The grip eases once the ball settles back into its cradle.",
       "loop": false,
       "events": [
         {
@@ -2320,6 +2320,51 @@
         "style": "ball",
         "attachment": "carry",
         "stays": false
+      },
+      "interaction": {
+        "events": [
+          {
+            "frame": 28,
+            "label": "Spread",
+            "digits": []
+          },
+          {
+            "frame": 51,
+            "label": "Reach",
+            "digits": []
+          },
+          {
+            "frame": 74,
+            "label": "Grip",
+            "digits": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "frame": 79,
+            "label": "Lift",
+            "digits": []
+          },
+          {
+            "frame": 99,
+            "label": "Steady",
+            "digits": []
+          },
+          {
+            "frame": 129,
+            "label": "Set down",
+            "digits": []
+          },
+          {
+            "frame": 137,
+            "label": "Open",
+            "digits": []
+          }
+        ]
       }
     },
     {
@@ -2810,7 +2855,7 @@
       "id": "Stylus",
       "label": "Adjust a stylus",
       "group": "Manipulation",
-      "description": "The shaft first rests on the middle finger. The thumb takes pressure, then the index resettles closer to the tip.",
+      "description": "The thumb and index finger guide the point. The barrel rests on the middle finger through both strokes and the lift between them.",
       "loop": false,
       "events": [
         {
@@ -2917,6 +2962,79 @@
         "style": "stylus",
         "attachment": "carry",
         "stays": false
+      },
+      "interaction": {
+        "contacts": [
+          {
+            "digit": "index",
+            "first": 64,
+            "last": 162
+          },
+          {
+            "digit": "middle",
+            "first": 64,
+            "last": 162
+          },
+          {
+            "digit": "thumb",
+            "first": 64,
+            "last": 162
+          }
+        ],
+        "events": [
+          {
+            "frame": 44,
+            "label": "Approach",
+            "digits": []
+          },
+          {
+            "frame": 64,
+            "label": "Tripod",
+            "digits": [
+              0,
+              1,
+              4
+            ]
+          },
+          {
+            "frame": 71,
+            "label": "Clear stand",
+            "digits": []
+          },
+          {
+            "frame": 83,
+            "label": "First stroke",
+            "digits": [
+              0,
+              1,
+              4
+            ]
+          },
+          {
+            "frame": 111,
+            "label": "Lift tip",
+            "digits": []
+          },
+          {
+            "frame": 124,
+            "label": "Second stroke",
+            "digits": [
+              0,
+              1,
+              4
+            ]
+          },
+          {
+            "frame": 162,
+            "label": "Set down",
+            "digits": []
+          },
+          {
+            "frame": 171,
+            "label": "Release",
+            "digits": []
+          }
+        ]
       }
     },
     {

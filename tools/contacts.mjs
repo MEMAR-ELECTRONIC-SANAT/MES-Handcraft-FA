@@ -138,3 +138,13 @@ export function nearestTips(thumb, other) {
   measure(other, thumb, b, a)
   return { a, b, gap: best * 1000 }
 }
+
+export function contactWindows(m, def) {
+  const { id } = m
+  const windows = [...m.contacts]
+  if (id === 'Line')
+    windows.push({ digit: 'pinky', first: 45, last: 114 }, { digit: 'ring', first: 49, last: 111 })
+  if (id === 'Feed') windows.push({ digit: 'pinky', first: 61, last: 146 })
+  if (def?.style === 'line') windows.push({ digit: 'pinky', first: 0, last: m.frames - 1 })
+  return windows
+}

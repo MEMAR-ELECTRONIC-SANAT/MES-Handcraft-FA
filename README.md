@@ -6,7 +6,7 @@ Handcraft gives you 64 hand motions at 60 fps. Each works on the left or right. 
 
 ### Keep the weight and contact
 
-Choose **Export clip → Full interaction** for a self-contained GLB of the reference hands. The forearms, fingers and props share one clock. Two-hand motions include both hands. The rope bends and compresses as the grip loads.
+Choose **Export clip → Full interaction** for a self-contained GLB of the reference hands. The fingers tighten before a lift, the wrist yields under load and the pads flatten against the prop. The [case](https://kevintngo.github.io/handcraft/#Case) and [weighted bar](https://kevintngo.github.io/handcraft/#CarryBar) show the timing. Two-hand clips include both hands.
 
 | Target | Start here |
 | --- | --- |

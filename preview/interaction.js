@@ -107,9 +107,10 @@ export function interaction(player, objects) {
       const sampler = anim.samplers.push({ input, output, interpolation: 'LINEAR' }) - 1
       anim.channels.push({ sampler, target: { node: index, path } })
     }
-    if (n >= 7) addTrack('translation', 0, 3)
-    addTrack('rotation', n === 4 ? 0 : 3, 4)
-    if (n === 10) addTrack('scale', 7, 3)
+    const fingertip = key.includes('_03_') && n === 7
+    if (n >= 7 && !fingertip) addTrack('translation', 0, 3)
+    addTrack('rotation', n === 4 || fingertip ? 0 : 3, 4)
+    if (n === 10 || fingertip) addTrack('scale', fingertip ? 4 : 7, 3)
   }
   if (joints.length) {
     const skin =

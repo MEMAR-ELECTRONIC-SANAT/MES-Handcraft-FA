@@ -1,3 +1,4 @@
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { writing } from './stylus.js'
 import { T, v } from './studio.js'
 import { sin, cos, PI, add, Y } from './contact.js'
@@ -10,15 +11,77 @@ function spindle(g, y, r, h, col, rr = r) {
 const dark = 0x252e36,
   copper = 0xbd6340,
   steel = 0x7c878c
+function workbench(base, center, y, width, depth) {
+  base.position.set(center, y, 0)
+  function block(y, w, d, h, r, color, metal) {
+    const mesh = add(base, new RoundedBoxGeometry(w, h, d, 3, r), color, metal, 0.49)
+    mesh.position.y = y
+    return mesh
+  }
+  block(-0.0075, width, depth, 0.015, 0.0048, 0x404b53, 0.65)
+  block(-0.017, width - 0.006, depth - 0.006, 0.004, 0.0014, 0x181e23, 0.2)
+  block(-0.034, width, depth, 0.03, 0.0032, 0x242d34, 0.44)
+  block(-0.009, width + 0.0004, depth + 0.0004, 0.0012, 0.00045, 0xbc6f41, 0.68)
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      const bolt = add(base, new T.CylinderGeometry(0.0032, 0.0032, 0.0012, 16), 0x101720, 0.6)
+      bolt.position.set((width * 0.5 - 0.011) * sx, -0.00051, (depth * 0.5 - 0.011) * sz)
+      const cap = add(base, new T.CylinderGeometry(0.0022, 0.0022, 0.00035, 6), 0x818585, 0.68)
+      cap.position.copy(bolt.position)
+      cap.position.y = 0.00011
+    }
+}
+function cradle(base) {
+  workbench(base, 0.1, -0.112, 0.131, 0.117)
+  spindle(base, 0.003, 0.03, 0.006, 0x11181b, 0.027)
+  spindle(base, 0.0083, 0.027, 0.0046, steel, 0.0235)
+  spindle(base, 0.013, 0.0236, 0.005, copper, 0.022)
+  spindle(base, 0.019, 0.022, 0.007, 0x1b252c, 0.019)
+  spindle(base, 0.024, 0.019, 0.003, steel, 0.0184)
+  const pad = add(base, new T.TorusGeometry(0.014, 0.003, 18, 72), 0x29231e, 0.08, 0.77)
+  pad.rotation.x = PI / 2
+  pad.position.y = 0.064 - Math.sqrt(0.038 ** 2 - 0.014 ** 2)
+}
+function socket(g, x, y, z, r) {
+  g.position.set(x, y, z)
+  spindle(g, -0.003, r * 0.89, 0.006, steel)
+  spindle(g, -0.009, r * 1.33, 0.006, dark)
+  spindle(g, -0.015, r * 1.25, 0.0065, steel)
+  spindle(g, -0.02, r * 1.16, 0.0035, copper)
+  spindle(g, -0.031, r * 1.07, 0.019, 0x1a2227)
+  spindle(g, -0.128, r * 0.68, 0.181, 0x576369)
+  spindle(g, -0.045, r * 0.72, 0.0012, 0x283137)
+}
 export function fixtures(root) {
   const groups = {}
-  for (let key of ['AdvanceLine', 'Pinch', 'TwistCap', 'Cover', 'Drum', 'Stylus']) {
+  for (let key of [
+    'AdvanceLine',
+    'Pinch',
+    'TwistCap',
+    'Cover',
+    'Drum',
+    'Stylus',
+    'Cup',
+    'Case',
+    'Rail',
+    'Handle',
+    'Jug',
+    'Loop',
+    'CarryBar'
+  ]) {
     const g = new T.Group()
     g.name = 'fixture_' + key
     root.add(g)
     g.visible = false
     groups[key] = g
   }
+  socket(groups.Handle, 0.097, -0.086, -0.0361298, 0.016)
+  socket(groups.Rail, 0.096, -0.086, -0.030205, 0.012)
+  socket(groups.Jug, 0.103, -0.068, -0.032, 0.009)
+  workbench(groups.Loop, 0.096, -0.148, 0.114, 0.139)
+  workbench(groups.CarryBar, 0.099, -0.136, 0.196, 0.44)
+  cradle(groups.Cup)
+  workbench(groups.Case, 0.098, -0.177249, 0.15, 0.207)
   const braid = doubleRope(groups.AdvanceLine)
   const base = groups.Pinch
   base.quaternion.setFromUnitVectors(Y, v(-0.2, 1, 1).normalize())

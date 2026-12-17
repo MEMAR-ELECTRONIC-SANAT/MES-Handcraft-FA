@@ -1,5 +1,5 @@
 import { T, v } from './studio.js'
-import { s } from './contact.js'
+import { progress } from './stylus.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -112,7 +112,7 @@ export function recorder(player, objects) {
       for (const [n, count] of strokes.entries()) {
         const mesh = lines[n],
           pos = mesh.geometry.attributes.position
-        const at = n ? s(frame, 128, 143) : s(frame, 86, 102)
+        const at = progress(n, frame)
         const last = Math.ceil(at * 128)
         for (let i = 0; i <= count; i++) {
           const row = Math.min(last, (128 * i) / count)
@@ -136,7 +136,14 @@ export function recorder(player, objects) {
         if (!a.shell.visible) continue
         a.fore.traverse((o) => {
           if (!o.isBone) return
-          save(o.name, o === a.fore ? [...o.position, ...o.quaternion] : [...o.quaternion])
+          save(
+            o.name,
+            o === a.fore
+              ? [...o.position, ...o.quaternion]
+              : a.tips.includes(o)
+                ? [...o.quaternion, ...o.scale]
+                : [...o.quaternion]
+          )
           if (o !== a.fore) points[o.name] = o.getWorldPosition(v()).toArray()
         })
         if (a.restPose.casing.visible) rigid('sleeve_' + a.side, a.restPose.casing)

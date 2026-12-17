@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { player, takes, props, sample } from './runtime.mjs'
-import { samples, shape, fingertip, nearestTips } from './contacts.mjs'
+import { contactWindows, samples, shape, fingertip, nearestTips } from './contacts.mjs'
 import { T, v } from '../preview/studio.js'
 import { load } from '../preview/contact.js'
 
@@ -88,14 +88,11 @@ player.state.seat = false
 for (const { m, hand } of takes()) {
   const id = m.id,
     def = props[id]
+  if (id === 'Stylus') continue
   if (!def && !m.events.some((e) => fingertip(id, e.frame) != null)) continue
   const a = player.actors[hand]
   const groups = digits.map((d) => samples[hand].filter((g) => g.digit === d))
-  const windows = [...m.contacts, ...(m.prop?.partContacts ?? [])]
-  if (id === 'Line')
-    windows.push({ digit: 'pinky', first: 45, last: 114 }, { digit: 'ring', first: 49, last: 111 })
-  if (id === 'Feed') windows.push({ digit: 'pinky', first: 61, last: 146 })
-  if (def?.style === 'line') windows.push({ digit: 'pinky', first: 0, last: m.frames - 1 })
+  const windows = [...contactWindows(m, def), ...(m.prop?.partContacts ?? [])]
   const curves = digits.map(() => [])
   for (let f = 0; f < m.frames; f++) {
     sample(f)

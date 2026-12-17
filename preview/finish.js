@@ -97,7 +97,7 @@ const fragment = `
  uniform vec3 uNib;
  #endif
  #ifdef PROP_CONTACT
- uniform vec3 uPads[10];
+ uniform vec4 uPads[10];
  #endif
 
  vec3 layeredGrain(vec3 pt,vec3 w){
@@ -119,14 +119,15 @@ const shade = `
  diffuseColor.rgb+=vec3(.048,.03,.014)*uWear.z*stain;
  float worn=clamp((dust.r*.39+dust.g*.74+spun.g*.57)*uWear.x+stain*uWear.z*.136,-.24,.25);
  #ifdef PROP_CONTACT
- float closest=.00054;
+ float contact=0.;
  for(int i=0;i<10;i++){
-   vec3 dist=vSurface-uPads[i];
-   closest=min(closest,dot(dist,dist));
+   vec3 dist=vSurface-uPads[i].xyz;
+   float force=uPads[i].w;
+   float shade=1.-smoothstep(.000018,.000316+.00012*force,dot(dist,dist));
+   contact=max(contact,shade*shade*(.31+.28*force));
  }
- float contact=1.-smoothstep(.000041,.00042,closest);
- diffuseColor.rgb*=1.-contact*contact*.295;
- worn+=.072*contact;
+ diffuseColor.rgb*=1.-contact;
+ worn+=.15*contact;
  #endif
  #ifdef WRITING_SURFACE
  vec2 dPen=(vGrain.xy-uNib.xy)*1000.;
@@ -217,7 +218,7 @@ function coat(m, prop, pads) {
   m.needsUpdate = true
 }
 export function surfaceFinish(studio, actors) {
-  const pads = Array.from({ length: 10 }, () => new T.Vector3(10, 10, 10))
+  const pads = Array.from({ length: 10 }, () => new T.Vector4(10, 10, 10, 0))
   const skin = new Set()
   for (const a of Object.values(actors)) {
     for (const mesh of a.shell.children) skin.add(mesh.material)
@@ -226,9 +227,13 @@ export function surfaceFinish(studio, actors) {
     let i = 0
     for (const a of Object.values(actors)) {
       if (!a.shell.visible) continue
-      for (const joint of a.tips) pads[i++].set(0.012, 0, 0).applyMatrix4(joint.matrixWorld)
+      for (const joint of a.tips) {
+        const pad = pads[i++]
+        pad.set(0.012, 0, a.side === 'r' ? -0.0035 : 0.0035, 1).applyMatrix4(joint.matrixWorld)
+        pad.w = joint.userData.pressure ?? 0
+      }
     }
-    while (i < pads.length) pads[i++].setScalar(10)
+    while (i < pads.length) pads[i++].set(10, 10, 10, 0)
     studio.traverseVisible((o) => {
       if (!o.isMesh || o.userData.marking) return
       const prop = !o.isSkinnedMesh && !skin.has(o.material)

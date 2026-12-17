@@ -1,161 +1,212 @@
-<!-- MES Handcraft FA | Persian + English -->
+<!-- MES-Handcraft-FA | README | Persian RTL + English LTR -->
+
 <div dir="rtl" align="right">
 
-![MES Divider](Images/GitHub-Assets/MES-Divider.svg)
+<p align="center">
+  <img src="Images/GitHub-Assets/MES-Divider.svg" alt="MES Divider" width="100%">
+</p>
 
 <p align="center">
   <img src="Images/GitHub-Assets/MES-Hero-Banner.svg" alt="معمار الکترونیک صنعت — MES" width="100%">
 </p>
 
-# کتابخانه انیمیشن دست | MES-Handcraft-FA
-
-**۶۴ حرکت انیمیشنی برای هر دو دست، با نرخ ۶۰ فریم بر ثانیه**
-
-نسخه فارسی پروژه Handcraft؛ مجموعه‌ای از انیمیشن‌های آماده و قابل استفاده مجدد برای دست‌های سه‌بعدی، همراه با ابزار پیش‌نمایش و خروجی‌گیری در مرورگر و منابع سازگار با Blender، glTF و Unreal Engine 5.9.
-
-> این مخزن، Fork و نسخه فارسی‌سازی‌شده پروژه اصلی است. کد و دارایی‌های پروژه اصلی متعلق به نویسنده آن هستند؛ تغییرات و ترجمه فارسی توسط MES ارائه می‌شوند.
-
-</div>
+# MES-Handcraft-FA | کتابخانه و ابزار انیمیشن دست
 
 <p align="center">
-  <a href="https://memar-electronic-sanat.github.io/MES-Handcraft-FA/">🌐 مشاهده نسخه فارسی وب‌سایت</a> ·
-  <a href="https://github.com/MEMAR-ELECTRONIC-SANAT/MES-Handcraft-FA">مخزن MES</a> ·
-  <a href="https://kevintngo.github.io/handcraft/">نسخه اصلی</a>
+  <strong>۶۴ حرکت انیمیشنی قابل استفاده مجدد برای دست‌های سه‌بعدی، با نرخ ۶۰ فریم بر ثانیه</strong>
 </p>
 
-![MES Status](Images/GitHub-Assets/MES-Status-Strip.svg)
+**MES-Handcraft-FA** نسخه فارسی و مستندسازی‌شده پروژه متن‌باز **Handcraft** است؛ مجموعه‌ای از حرکات آماده برای دست‌های سه‌بعدی که ابزار پیش‌نمایش، انتخاب حرکت و خروجی‌گیری در مرورگر را در کنار منابع و گردش‌کارهای Blender، glTF و Unreal Engine فراهم می‌کند.
+
+> این مخزن یک Fork مستقل و ترجمه/مستندسازی فارسی از پروژه اصلی است. کد، انیمیشن‌ها و دارایی‌های اصلی به نویسندگان و صاحبان حقوق مربوطه تعلق دارند. MES مسئول ترجمه فارسی، مستندات و تغییرات افزوده‌شده در این Fork است.
+
+<p align="center">
+  <a href="https://memar-electronic-sanat.github.io/MES-Handcraft-FA/">🌐 مشاهده وب‌سایت MES-Handcraft-FA</a> ·
+  <a href="https://kevintngo.github.io/handcraft/">مشاهده نسخه اصلی Handcraft</a> ·
+  <a href="https://github.com/MEMAR-ELECTRONIC-SANAT/MES-Handcraft-FA">صفحه مخزن</a>
+</p>
+
+<p align="center">
+  <img src="Images/GitHub-Assets/MES-Status-Strip.svg" alt="MES project status" width="100%">
+</p>
 
 ## معرفی پروژه
 
-Handcraft شامل ۶۴ حرکت دست در نرخ ۶۰ فریم بر ثانیه است. هر حرکت قابلیت استفاده برای دست چپ یا راست را دارد. این مجموعه برای نمونه‌سازی، انیمیشن‌سازی، تعامل با اشیا و استفاده در پروژه‌های سه‌بعدی طراحی شده است.
+Handcraft مجموعه‌ای از **۶۴ حرکت دست با نرخ ۶۰ FPS** را ارائه می‌دهد. حرکات برای دست چپ یا راست قابل استفاده‌اند و می‌توانند در نمونه‌سازی سه‌بعدی، انیمیشن‌سازی شخصیت، تعامل با اشیا و پروژه‌های واقعیت مجازی یا بازی به کار روند. ابزار پیش‌نمایش امکان مشاهده و انتخاب حرکت‌ها و آماده‌سازی خروجی را فراهم می‌کند.
 
 ## قابلیت‌ها
 
-- پیش‌نمایش تعاملی حرکات دست در مرورگر
-- خروجی‌گیری از کلیپ‌ها و تعاملات کامل، از جمله فایل GLB
-- انیمیشن‌های تک‌دست و دودست
-- داده‌ها و مسیرهای قابل ویرایش برای انگشتان و مچ
-- منابع و نمونه‌های ویژه Blender، glTF و Unreal Engine
-- ابزارهای Retargeting برای تطبیق حرکت با ریگ‌های مختلف
+- پیش‌نمایش تعاملی حرکات در مرورگر
+- مجموعه حرکت‌های دست و انگشتان با نرخ ۶۰ فریم بر ثانیه
+- امکان استفاده از حرکت برای دست چپ، دست راست یا هر دو دست
+- انتخاب حرکت، بررسی انیمیشن و گردش‌کار خروجی‌گیری
+- خروجی کلیپ و تعامل کامل، از جمله فرمت GLB در گردش‌کارهای پشتیبانی‌شده
+- منابع و راهنماهای استفاده در Blender، glTF و Unreal Engine 5.9
+- ابزارها و نمونه‌های Retargeting برای انتقال حرکت به ریگ‌های دیگر
+- داده‌ها و مسیرهای انیمیشن قابل بررسی و استفاده مجدد
 
-## شروع سریع
+## مشاهده و شروع کار
 
-1. وب‌سایت فارسی را باز کنید و حرکت مورد نظر را در پیش‌نمایش انتخاب کنید.
-2. سمت دست و نوع لایه یا تعامل را مشخص کنید.
-3. خروجی مناسب پروژه خود را انتخاب و در نرم‌افزار مقصد وارد کنید.
-4. در صورت استفاده از ریگ اختصاصی، اندازه دست، ابعاد شیء و محل تماس را بررسی و حرکت را متناسب‌سازی کنید.
+1. [وب‌سایت MES-Handcraft-FA](https://memar-electronic-sanat.github.io/MES-Handcraft-FA/) را باز کنید.
+2. در پیش‌نمایش، حرکت مورد نظر را پیدا و انتخاب کنید.
+3. دست یا لایه تعامل مورد نظر را تعیین کنید و حرکت را بررسی نمایید.
+4. خروجی مناسب گردش‌کار خود را تهیه کنید.
+5. پیش از استفاده در پروژه نهایی، حرکت را با ساختار ریگ، مقیاس دست و ابعاد اشیای صحنه تطبیق دهید.
 
-## منابع بر اساس نرم‌افزار
+**اگر پیش‌نمایش در سایت MES باز نمی‌شود:** از لینک [نسخه اصلی آنلاین Handcraft](https://kevintngo.github.io/handcraft/) برای مشاهده دموی سازنده استفاده کنید. نسخه آنلاین اصلی ممکن است انگلیسی باشد و لزوماً نسخه فارسی یا Build میزبانی‌شده توسط MES محسوب نمی‌شود.
 
-| محیط | مسیر / راهنما |
+## منابع مخزن
+
+| بخش | توضیح |
 |---|---|
-| Blender | [`blender/`](blender/) |
-| glTF و فایل‌های سه‌بعدی | [`library/`](library/) |
-| Unreal Engine 5.9 | [`unreal/`](unreal/) |
-| پیش‌نمایش وب | [`preview/`](preview/) |
-| تطبیق ریگ و حرکت | [`retarget/`](retarget/) |
-| نمونه‌ها | [`examples/`](examples/) |
-| ابزارها | [`tools/`](tools/) |
-| آزمون‌ها | [`tests/`](tests/) |
+| [preview](preview/) | رابط و منابع پیش‌نمایش تحت وب |
+| [library](library/) | داده‌ها، مدل‌ها و مجموعه انیمیشن |
+| [blender](blender/) | منابع و گردش‌کارهای Blender |
+| [unreal](unreal/) | منابع و راهنمای Unreal Engine |
+| [retarget](retarget/) | ابزارها و اطلاعات تطبیق حرکت با ریگ |
+| [examples](examples/) | مثال‌ها و روش‌های استفاده |
+| [tools](tools/) | اسکریپت‌ها و ابزارهای کمکی |
+| [tests](tests/) | آزمون‌ها و بررسی صحت |
+| [.github/workflows](.github/workflows/) | گردش‌کارهای CI و انتشار GitHub Pages |
+| [Images/GitHub-Assets](Images/GitHub-Assets/) | دارایی‌های گرافیکی و هویت بصری MES در مستندات |
 
-## ساختار مخزن
+## ساختار کلی مخزن
 
 ```text
 MES-Handcraft-FA/
-├── .github/workflows/   # گردش‌کارهای GitHub Actions
-├── blender/             # فایل‌ها و راهنمای Blender
-├── examples/             # نمونه‌های استفاده و گردش‌کار
-├── library/              # داده‌ها، مدل‌ها و کاتالوگ انیمیشن
-├── preview/              # رابط و منابع پیش‌نمایش
-├── retarget/             # ابزارها و داده‌های تطبیق حرکت با ریگ
-├── tests/                # آزمون‌ها و بررسی صحت داده‌ها
-├── tools/                # ابزارهای کمکی و اسکریپت‌ها
-├── unreal/               # افزونه و راهنمای Unreal Engine
-├── Images/               # دارایی‌های گرافیکی MES برای مستندات
-├── LICENSE               # مجوز پروژه اصلی (MIT)
-├── NOTICE                # اطلاعیه‌های حقوق نشر و مجوزهای وابستگی
-└── README.md             # معرفی فارسی و انگلیسی
+├── .github/
+│   └── workflows/       # گردش‌کارهای GitHub Actions و Pages
+├── blender/             # منابع Blender
+├── examples/            # نمونه‌ها و پروژه‌های آزمایشی
+├── library/             # کتابخانه داده‌ها و انیمیشن‌ها
+├── preview/             # رابط و برنامه پیش‌نمایش
+├── retarget/             # منابع انتقال حرکت به ریگ‌های دیگر
+├── tests/               # آزمون‌ها
+├── tools/               # ابزارهای کمکی و Build
+├── unreal/              # منابع Unreal Engine
+├── Images/
+│   └── GitHub-Assets/   # گرافیک‌های MES برای README
+├── LICENSE              # مجوز پروژه اصلی
+├── NOTICE               # انتساب‌ها و اطلاعیه‌های حقوقی
+└── README.md            # معرفی و مستندات مخزن
 ```
 
-## انتساب و مجوز
+## ساخت و اجرای محلی
 
-این پروژه بر پایه [Handcraft اثر Kevin Ngo](https://github.com/kevintngo/handcraft) ساخته شده است. نسخه اصلی شامل ۶۴ انیمیشن دست با نرخ ۶۰ فریم بر ثانیه و منابع پیش‌نمایش وب، Blender، glTF و Unreal Engine است.
+این پروژه از ابزارهای وب و اسکریپت‌های Build استفاده می‌کند. برای اجرای محلی:
 
-- پروژه اصلی: [kevintngo/handcraft](https://github.com/kevintngo/handcraft)
-- نسخه اصلی آنلاین: [kevintngo.github.io/handcraft](https://kevintngo.github.io/handcraft/)
-- مجوز: [MIT](LICENSE)
-- اطلاعیه‌ها: [NOTICE](NOTICE)
+1. Node.js و npm را نصب کنید.
+2. مخزن را Clone یا ZIP آن را دریافت کنید.
+3. در مسیر پروژه، وابستگی‌ها را با دستور نصب تعریف‌شده در `package.json` دریافت کنید.
+4. از اسکریپت‌های موجود در `package.json` و `tools/` برای اجرای پیش‌نمایش یا Build استفاده کنید.
 
-متن مجوز و اطلاعیه‌های حقوق نشر پروژه اصلی و اجزای ثالث باید همراه نسخه‌های بازتوزیع‌شده حفظ شوند. ترجمه و مستندات فارسی توسط **معمار الکترونیک صنعت (MES)** تهیه و نگهداری می‌شوند. این نسخه وابسته یا مورد تأیید رسمی نویسنده اصلی نیست، مگر آنکه جداگانه اعلام شود.
+دستور دقیق اجرا باید با نسخه فعلی `package.json` هماهنگ باشد؛ از اجرای اسکریپت‌های ناموجود یا مسیرهای فرضی خودداری کنید.
+
+## انتشار روی GitHub Pages
+
+نسخه میزبانی‌شده MES از طریق GitHub Pages ارائه می‌شود:
+
+- [وب‌سایت منتشرشده MES](https://memar-electronic-sanat.github.io/MES-Handcraft-FA/)
+- [گردش‌کارهای انتشار در GitHub Actions](https://github.com/MEMAR-ELECTRONIC-SANAT/MES-Handcraft-FA/actions)
+- [تنظیمات Pages مخزن](https://github.com/MEMAR-ELECTRONIC-SANAT/MES-Handcraft-FA/settings/pages)
+
+در صورت تغییر سورس یا اسکریپت Build، پیش از اعلام انتشار موفق، اجرای Workflow و عملکرد نسخه زنده را بررسی کنید.
+
+## منبع پروژه و انتساب
+
+این مخزن بر پایه پروژه اصلی **Handcraft** ساخته شده است:
+
+- **نام پروژه اصلی:** Handcraft
+- **نویسنده / توسعه‌دهنده اصلی:** Kevin Ngo
+- **مخزن اصلی:** [github.com/kevintngo/handcraft](https://github.com/kevintngo/handcraft)
+- **دموی اصلی:** [kevintngo.github.io/handcraft](https://kevintngo.github.io/handcraft/)
+- **نسخه MES:** [MEMAR-ELECTRONIC-SANAT/MES-Handcraft-FA](https://github.com/MEMAR-ELECTRONIC-SANAT/MES-Handcraft-FA)
+
+این Fork به معنی مالکیت MES بر کد یا دارایی‌های اصلی نیست و وابستگی یا تأیید رسمی از سوی نویسنده اصلی را القا نمی‌کند. برای جزئیات حقوق نشر، مجوزها و وابستگی‌های ثالث، فایل‌های [LICENSE](LICENSE) و [NOTICE](NOTICE) را مطالعه کنید. هنگام بازتوزیع، متن مجوزها و اطلاعیه‌های اصلی را حفظ نمایید.
+
+## مشارکت و گزارش مشکل
+
+برای گزارش اشکال در ترجمه، مستندات، لینک‌ها یا انتشار Pages، از بخش [Issues مخزن MES](https://github.com/MEMAR-ELECTRONIC-SANAT/MES-Handcraft-FA/issues) استفاده کنید. برای مشکلات مربوط به پروژه پایه، به [مخزن اصلی Handcraft](https://github.com/kevintngo/handcraft) مراجعه نمایید.
 
 ## تهیه و تدوین
 
 **معمار الکترونیک صنعت | MEMAR ELECTRONIC SANAT (MES)**  
 همراه شما در مسیر طراحی و ساخت مدارهای مطمئن
 
-- GitHub: https://github.com/MEMAR-ELECTRONIC-SANAT
-- Telegram: https://t.me/Memar_Electronic
-- Instagram: https://www.instagram.com/Memar.Electronic
-- Email: Memari.h@gmail.com
+- GitHub: [MEMAR-ELECTRONIC-SANAT](https://github.com/MEMAR-ELECTRONIC-SANAT)
+- Telegram: [Memar Electronic](https://t.me/Memar_Electronic)
+- Instagram: [Memar.Electronic](https://www.instagram.com/Memar.Electronic)
+- Email: [Memari.h@gmail.com](mailto:Memari.h@gmail.com)
 
-![MES Divider](Images/GitHub-Assets/MES-Divider.svg)
+<p align="center">
+  <img src="Images/GitHub-Assets/MES-Thank-You-Footer.svg" alt="سپاس از همراهی شما — MES" width="100%">
+</p>
+
+<p align="center">
+  <img src="Images/GitHub-Assets/MES_Animated_Logo_640x480.svg" alt="MES Animated Logo" width="300">
+</p>
+
+</div>
 
 ---
 
 <div dir="ltr" align="left">
 
-# Handcraft — Persian Edition | MES-Handcraft-FA
+# MES-Handcraft-FA | Persian Hand Animation Library
 
-**64 reusable hand animations for both hands at 60 fps.**
+**64 reusable 3D hand animations at 60 frames per second.**
 
-MES-Handcraft-FA is the Persian-localized fork of Handcraft, a collection of reusable 3D hand motions with browser preview and export workflows, plus resources for Blender, glTF, and Unreal Engine 5.9.
-
-> This repository is a community fork and Persian localization. Original code and assets remain attributed to their respective authors. Persian translation and MES documentation are maintained by Memar Electronic Sanat.
+MES-Handcraft-FA is a Persian-localized and documented fork of **Handcraft**, a collection of reusable hand motions with browser preview/export workflows and resources for Blender, glTF, and Unreal Engine 5.9.
 
 ## Features
 
 - Interactive browser preview
-- Export clips and full interactions, including GLB
-- Motions usable on either the left or right hand
-- Editable finger and wrist animation tracks
+- 64 hand animation clips at 60 FPS
+- Left-hand, right-hand, and two-hand workflows where supported
+- Clip and interaction export, including GLB in supported workflows
 - Blender, glTF, and Unreal Engine resources
-- Retargeting tools and examples
+- Retargeting utilities and examples
 
 ## Quick Start
 
-1. Open the [Persian web demo](https://memar-electronic-sanat.github.io/MES-Handcraft-FA/).
-2. Select a motion and the desired hand or interaction layer.
-3. Export the appropriate asset for your workflow.
-4. Fit the animation to your character rig and prop dimensions before production use.
+1. Open the [MES-hosted website](https://memar-electronic-sanat.github.io/MES-Handcraft-FA/).
+2. Select a motion and the intended hand or interaction.
+3. Preview the animation and export the asset for your workflow.
+4. Adapt the animation to your character rig and scene scale before production use.
 
-## Project Resources
+## Repository Resources
 
 | Resource | Directory |
 |---|---|
-| Blender assets and guide | [`blender/`](blender/) |
-| Animation data and glTF assets | [`library/`](library/) |
-| Unreal Engine 5.9 plugin | [`unreal/`](unreal/) |
-| Browser preview | [`preview/`](preview/) |
-| Retargeting | [`retarget/`](retarget/) |
-| Examples | [`examples/`](examples/) |
-| Utilities | [`tools/`](tools/) |
-| Tests | [`tests/`](tests/) |
+| Web preview | [preview/](preview/) |
+| Animation library | [library/](library/) |
+| Blender resources | [blender/](blender/) |
+| Unreal Engine resources | [unreal/](unreal/) |
+| Retargeting | [retarget/](retarget/) |
+| Examples | [examples/](examples/) |
+| Tools | [tools/](tools/) |
+| Tests | [tests/](tests/) |
+| GitHub Actions | [.github/workflows/](.github/workflows/) |
 
-## Credits & License
+## Original Project & Credits
 
-Based on [Handcraft by Kevin Ngo](https://github.com/kevintngo/handcraft). See [MIT LICENSE](LICENSE) and [NOTICE](NOTICE) for copyright and third-party license information. Preserve these notices when redistributing this project.
+This repository is based on **Handcraft by Kevin Ngo**:
 
-MES maintains the Persian translation and localization. This fork is not an official project of, nor endorsed by, the original author unless explicitly stated.
+- Original source: [kevintngo/handcraft](https://github.com/kevintngo/handcraft)
+- Original online demo: [kevintngo.github.io/handcraft](https://kevintngo.github.io/handcraft/)
+- MES Persian fork: [MEMAR-ELECTRONIC-SANAT/MES-Handcraft-FA](https://github.com/MEMAR-ELECTRONIC-SANAT/MES-Handcraft-FA)
+
+Original code, animation data, and third-party assets remain subject to their respective authors' rights and licenses. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Preserve the required notices when redistributing. MES maintains the Persian localization and documentation; this fork is not an official or endorsed release of the original author unless explicitly stated.
 
 ## Maintained by
 
 **Memar Electronic Sanat (MES)**  
 *With you on the path to designing and building reliable circuits.*
 
-- GitHub: https://github.com/MEMAR-ELECTRONIC-SANAT
-- Telegram: https://t.me/Memar_Electronic
-- Instagram: https://www.instagram.com/Memar.Electronic
-- Email: Memari.h@gmail.com
+- GitHub: [MEMAR-ELECTRONIC-SANAT](https://github.com/MEMAR-ELECTRONIC-SANAT)
+- Telegram: [Memar Electronic](https://t.me/Memar_Electronic)
+- Instagram: [Memar.Electronic](https://www.instagram.com/Memar.Electronic)
+- Email: [Memari.h@gmail.com](mailto:Memari.h@gmail.com)
 
 </div>
 

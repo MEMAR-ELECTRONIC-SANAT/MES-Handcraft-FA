@@ -1275,3 +1275,124 @@ dialog input[type='file']::file-selector-button {
 dialog input[type='file']::file-selector-button:hover {
   background: #38414c;
 }
+
+/* MES Help and About dialogs */
+header .header-info {
+  gap: 7px;
+  padding-inline: 12px;
+}
+header .header-info svg {
+  width: 17px;
+  height: 17px;
+}
+dialog.informational {
+  width: min(760px, 94vw);
+  padding: 23px clamp(17px, 3vw, 32px) 28px;
+}
+dialog.informational #content {
+  direction: rtl;
+  text-align: right;
+}
+.guide-content,
+.about-content {
+  color: #d7dce2;
+  line-height: 1.85;
+}
+.guide-content h3,
+.about-content h3 {
+  color: #ffad86;
+  font-size: 17px;
+  font-weight: 650;
+  margin: 22px 0 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #3b424b;
+}
+.guide-content p,
+.about-content p {
+  margin: 9px 0 13px;
+  line-height: 1.9;
+}
+.guide-content ul {
+  padding: 0 22px 0 0;
+  margin: 6px 0 14px;
+}
+.guide-content li {
+  margin: 7px 0;
+}
+.guide-content kbd {
+  display: inline-block;
+  direction: ltr;
+  border: 1px solid #69727e;
+  border-radius: 4px;
+  padding: 0 6px;
+  color: #fff;
+  background: #11161c;
+  font: 12px/1.8 ui-monospace, monospace;
+}
+.guide-lead {
+  color: #f0f2f5;
+  font-size: 15px;
+}
+.guide-note {
+  padding: 12px 14px;
+  border-right: 3px solid var(--orange);
+  background: #ffffff08;
+  font-size: 13px;
+}
+.about-brand {
+  color: #f5f6f7;
+  font-size: clamp(20px, 3vw, 27px);
+  font-weight: 750;
+}
+.about-en {
+  color: #ffad86;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  direction: ltr;
+  text-align: right;
+  margin-top: 2px;
+}
+.about-slogan {
+  color: #ffbd99;
+  font-size: 16px;
+  font-weight: 650;
+  border-bottom: 1px solid #3b424b;
+  padding-bottom: 14px;
+}
+.contact-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.contact-list a {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 9px 12px;
+  border: 1px solid #343b44;
+  color: #f2a47e;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.contact-list a:hover {
+  background: #ffffff0b;
+  border-color: #9b684f;
+}
+.contact-list a span {
+  color: #d5dbe2;
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+@media (max-width: 670px) {
+  header .header-info {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    gap: 0;
+  }
+  header .header-info span {
+    display: none;
+  }
+}

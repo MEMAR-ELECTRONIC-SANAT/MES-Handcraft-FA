@@ -327,13 +327,12 @@ export async function boot(bytes) {
     recording = null
     if (current.kind === 'webm') {
       if (current.recorder.state !== 'inactive') current.recorder.stop()
-      current.stream.getTracks().forEach((track) => track.stop())
     } else {
       tell(english ? 'Encoding GIF…' : 'در حال ساخت فایل GIF…', true)
       setTimeout(() => {
         try {
           if (current.frames.length < 2) throw new Error(english ? 'Not enough frames were captured.' : 'فریم کافی برای ساخت GIF ثبت نشد.')
-          const bytes = encodeGIF(current.frames, current.width, current.height, 10)
+          const bytes = encodeGIF(current.frames, current.width, current.height, 8)
           const name = 'MES_Handcraft_' + current.motion + '_' + current.hand + '.gif'
           download(name, bytes, 'image/gif')
           tell((english ? 'GIF saved · ' : 'فایل GIF ذخیره شد · ') + current.frames.length + (english ? ' frames' : ' فریم'))
@@ -353,7 +352,7 @@ export async function boot(bytes) {
   }
   function beginAnimationCapture(kind) {
     const fps = Number(by('animationFps').value)
-    const targetWidth = kind === 'gif' ? 480 : Number(by('animationWidth').value)
+    const targetWidth = kind === 'gif' ? 560 : Number(by('animationWidth').value)
     const width = Math.max(2, Math.min(canvas.width, targetWidth))
     const height = Math.max(2, Math.round(width * canvas.height / canvas.width))
     const surface = document.createElement('canvas')
@@ -363,24 +362,25 @@ export async function boot(bytes) {
     if (!context) throw new Error(english ? 'Could not create the recording surface.' : 'ساخت سطح ضبط امکان‌پذیر نیست.')
     const current = {
       kind, width, height, context, surface, frame: x.frame, playing, loop, rate,
-      motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity
+      motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity, camera: { look: { ...look }, pan: pan.clone(), zoom }
     }
     if (kind === 'webm') {
       if (!surface.captureStream || !window.MediaRecorder) throw new Error(english ? 'WebM recording is not supported by this browser.' : 'ضبط WebM در این مرورگر پشتیبانی نمی‌شود.')
-      const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((type) => MediaRecorder.isTypeSupported(type))
+      const mime = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'].find((type) => MediaRecorder.isTypeSupported(type))
       if (!mime) throw new Error(english ? 'No supported WebM encoder was found.' : 'رمزگذار WebM سازگار پیدا نشد.')
-      current.stream = surface.captureStream(fps)
+      current.stream = canvas.captureStream(fps)
       current.chunks = []
-      current.recorder = new MediaRecorder(current.stream, { mimeType: mime, videoBitsPerSecond: width >= 1000 ? 6000000 : 3500000 })
+      current.recorder = new MediaRecorder(current.stream, { mimeType: mime, videoBitsPerSecond: 8000000 })
       current.recorder.ondataavailable = (event) => { if (event.data.size) current.chunks.push(event.data) }
       current.recorder.onerror = () => tell(english ? 'WebM recording failed.' : 'ضبط WebM ناموفق بود.')
       current.recorder.onstop = () => {
         if (!current.chunks.length) return
         const blob = new Blob(current.chunks, { type: current.recorder.mimeType || 'video/webm' })
         download('MES_Handcraft_' + current.motion + '_' + current.hand + '.webm', blob, 'video/webm')
-        tell(english ? 'WebM video saved.' : 'ویدئوی WebM ذخیره شد.')
+        tell(english ? 'WebM video saved (VP8-compatible).' : 'ویدئوی WebM با رمزگذار سازگار ذخیره شد.')
+        current.stream.getTracks().forEach((track) => track.stop())
       }
-      current.recorder.start(250)
+      current.recorder.start()
     }
     recording = current
     win.close()
@@ -708,7 +708,7 @@ export async function boot(bytes) {
   }
   applyLanguage()
   click('help', () => {
-    if (english) { modal('Handcraft — User Guide', '<div class="guide-content" dir="ltr"><div class="mes-dialog-brand" dir="ltr"><img src="__MES_LOGO__" alt="MES logo"><div><div class="mes-brand-fa">Memar Electronic Sanat</div><div class="mes-brand-en">MEMAR ELECTRONIC SANAT (MES)</div><div class="mes-brand-slogan">Your partner in designing and building reliable circuits</div></div></div><p class="guide-lead">Handcraft is an interactive tool to explore, inspect, retarget, and export human hand animations.</p><h3>Motion library</h3><ul><li>Select a motion from the side library. Search by name or filter by category. On narrow screens, open the library with its list button.</li><li>The central 3D viewport shows the animation. Supported clips can be viewed with the left hand, right hand, or both hands.</li><li>Toggle Object to show props, Wrist Motion to show wrist animation, and My Rig after importing a custom rig.</li></ul><h3>Playback and timeline</h3><ul><li>Play/Pause starts or stops animation. Previous/Next step frame by frame.</li><li>Drag the timeline to seek. Event markers indicate key moments; select one to jump to its frame.</li><li>Playback speed: 0.25×, 0.5×, or 1×. Loop enables continuous playback. Reference rate is 60 fps.</li></ul><h3>Camera</h3><ul><li>Drag on the model to orbit; hold Shift while dragging to pan.</li><li>Use the mouse wheel or a two-finger gesture to zoom.</li><li>Palm, Back, and Side View are preset angles. Reset restores the default view; Fullscreen expands the viewport.</li></ul><h3>Rigging and export</h3><ul><li>Import a rigged GLB character to retarget hand motions. An optional JSON bone map is supported. Fit-to-finger-width and keep-rest-pose options are available. The rig needs compatible wrist and finger bones.</li><li>Select a motion and hand, then choose target skeleton and output format: full interaction GLB, finger-motion GLB, JSON rotations/timing, all motions, or catalog. Wrist motion can be included in supported formats.</li><li>Processing runs locally in your browser. Click Download to save the result.</li></ul><h3>Animated image and video export</h3><ul><li>Click Animation to record the selected motion for one complete cycle. The current hand mode and camera angle are preserved.</li><li>WebM supports 15, 24, 30, or 60 FPS and selectable output width. GIF is captured at 10 FPS, 480 px wide, with a 12-second safety limit.</li><li>During recording, use Stop recording in the header to finish early. The original playback position, speed, and loop setting are restored afterward.</li></ul><h3>Keyboard shortcuts</h3><ul><li><kbd>Space</kbd> Play/Pause</li><li><kbd>←</kbd>/<kbd>→</kbd> Previous/Next frame</li><li><kbd>Home</kbd> First frame; <kbd>End</kbd> Last frame</li><li>In the viewport: arrows orbit, Shift+arrows pan, <kbd>+</kbd>/<kbd>-</kbd> zoom, <kbd>R</kbd> reset.</li></ul><h3>Website</h3><p>This is the MES-hosted bilingual adaptation of the open-source Handcraft project. Use a recent Firefox, Chrome, or Edge with WebGL 2 enabled. Initial model loading may take a little time; the browser can cache the model.</p><p class="guide-note">This community fork does not imply official affiliation or endorsement by the original developer. See the GitHub link in the header for source and changes.</p></div>'); return }
+    if (english) { modal('Handcraft — User Guide', '<div class="guide-content" dir="ltr"><div class="mes-dialog-brand" dir="ltr"><img src="__MES_LOGO__" alt="MES logo"><div><div class="mes-brand-fa">Memar Electronic Sanat</div><div class="mes-brand-en">MEMAR ELECTRONIC SANAT (MES)</div><div class="mes-brand-slogan">Your partner in designing and building reliable circuits</div></div></div><p class="guide-lead">Handcraft is an interactive tool to explore, inspect, retarget, and export human hand animations.</p><h3>Motion library</h3><ul><li>Select a motion from the side library. Search by name or filter by category. On narrow screens, open the library with its list button.</li><li>The central 3D viewport shows the animation. Supported clips can be viewed with the left hand, right hand, or both hands.</li><li>Toggle Object to show props, Wrist Motion to show wrist animation, and My Rig after importing a custom rig.</li></ul><h3>Playback and timeline</h3><ul><li>Play/Pause starts or stops animation. Previous/Next step frame by frame.</li><li>Drag the timeline to seek. Event markers indicate key moments; select one to jump to its frame.</li><li>Playback speed: 0.25×, 0.5×, or 1×. Loop enables continuous playback. Reference rate is 60 fps.</li></ul><h3>Camera</h3><ul><li>Drag on the model to orbit; hold Shift while dragging to pan.</li><li>Use the mouse wheel or a two-finger gesture to zoom.</li><li>Palm, Back, and Side View are preset angles. Reset restores the default view; Fullscreen expands the viewport.</li></ul><h3>Rigging and export</h3><ul><li>Import a rigged GLB character to retarget hand motions. An optional JSON bone map is supported. Fit-to-finger-width and keep-rest-pose options are available. The rig needs compatible wrist and finger bones.</li><li>Select a motion and hand, then choose target skeleton and output format: full interaction GLB, finger-motion GLB, JSON rotations/timing, all motions, or catalog. Wrist motion can be included in supported formats.</li><li>Processing runs locally in your browser. Click Download to save the result.</li></ul><h3>Animated image and video export</h3><ul><li>Click Animation to record the selected motion for one complete cycle. The current hand mode and camera angle are preserved.</li><li>WebM supports 15, 24, 30, or 60 FPS and selectable output width. GIF is captured at 12 FPS, 560 px wide, with a 10-second safety limit.</li><li>During recording, use Stop recording in the header to finish early. The original playback position, speed, and loop setting are restored afterward.</li></ul><h3>Keyboard shortcuts</h3><ul><li><kbd>Space</kbd> Play/Pause</li><li><kbd>←</kbd>/<kbd>→</kbd> Previous/Next frame</li><li><kbd>Home</kbd> First frame; <kbd>End</kbd> Last frame</li><li>In the viewport: arrows orbit, Shift+arrows pan, <kbd>+</kbd>/<kbd>-</kbd> zoom, <kbd>R</kbd> reset.</li></ul><h3>Website</h3><p>This is the MES-hosted bilingual adaptation of the open-source Handcraft project. Use a recent Firefox, Chrome, or Edge with WebGL 2 enabled. Initial model loading may take a little time; the browser can cache the model.</p><p class="guide-note">This community fork does not imply official affiliation or endorsement by the original developer. See the GitHub link in the header for source and changes.</p></div>'); return }
 
     modal(
       'راهنمای کامل برنامه و وب‌سایت',
@@ -745,7 +745,7 @@ export async function boot(bytes) {
         '<h3>۵. خروجی ویدئویی و تصویر متحرک</h3>' +
         '<ul>' +
           '<li>با دکمه «انیمیشن» از حرکت انتخاب‌شده یک دور کامل ضبط کنید. حالت انتخاب دست و زاویه دوربین فعلی حفظ می‌شود.</li>' +
-          '<li>در قالب WebM می‌توانید نرخ ۱۵، ۲۴، ۳۰ یا ۶۰ فریم بر ثانیه و عرض خروجی را انتخاب کنید. GIF با نرخ ۱۰ فریم بر ثانیه، عرض ۴۸۰ پیکسل و حداکثر زمان ۱۲ ثانیه ساخته می‌شود.</li>' +
+          '<li>در قالب WebM می‌توانید نرخ ۱۵، ۲۴، ۳۰ یا ۶۰ فریم بر ثانیه و عرض خروجی را انتخاب کنید. GIF با نرخ ۱۲ فریم بر ثانیه، عرض ۵۶۰ پیکسل و حداکثر زمان ۱۰ ثانیه ساخته می‌شود.</li>' +
           '<li>برای پایان زودتر ضبط، دکمه «پایان ضبط» را در سربرگ بزنید. پس از پایان، موقعیت قبلی پخش، سرعت و وضعیت تکرار بازگردانده می‌شوند.</li>' +
         '</ul>' +
         '<h3>۶. کلیدهای میان‌بر</h3>' +
@@ -985,7 +985,7 @@ export async function boot(bytes) {
     if (dirty) draw()
     if (recording) {
       recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
-      if (recording.kind === 'gif' && now - recording.lastFrame >= 100) {
+      if (recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 12) {
         recording.frames.push(recording.context.getImageData(0, 0, recording.width, recording.height).data)
         recording.lastFrame = now
         if (recording.frames.length >= 120) finishAnimationCapture(english ? 'GIF reached its 12-second safety limit.' : 'ضبط GIF به محدودیت ۱۲ ثانیه رسید.')

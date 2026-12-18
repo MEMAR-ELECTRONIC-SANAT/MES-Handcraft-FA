@@ -1,8 +1,11 @@
 const palette = new Uint8Array(256 * 3)
-for (let i = 0; i < 256; i++) {
-  palette[i * 3] = Math.round(((i >> 5) & 7) * 255 / 7)
-  palette[i * 3 + 1] = Math.round(((i >> 2) & 7) * 255 / 7)
-  palette[i * 3 + 2] = Math.round((i & 3) * 255 / 3)
+const levels = [0, 51, 102, 153, 204, 255]
+let paletteIndex = 0
+for (let r = 0; r < 6; r++) for (let g = 0; g < 7; g++) for (let b = 0; b < 6; b++) {
+  palette[paletteIndex * 3] = levels[r]
+  palette[paletteIndex * 3 + 1] = Math.round(g * 255 / 6)
+  palette[paletteIndex * 3 + 2] = levels[b]
+  paletteIndex++
 }
 function word(n) { return [n & 255, (n >> 8) & 255] }
 function subBlocks(bytes) {
@@ -70,8 +73,29 @@ export function encodeGIF(frames, width, height, delay = 10) {
   push(0x21, 0xFF, 0x0B, 78, 69, 84, 83, 67, 65, 80, 69, 50, 46, 48, 3, 1, 0, 0, 0)
   for (const rgba of frames) {
     const indices = new Uint8Array(width * height)
-    for (let i = 0, p = 0; i < indices.length; i++, p += 4)
-      indices[i] = (rgba[p] & 0xE0) | ((rgba[p + 1] & 0xE0) >> 3) | (rgba[p + 2] >> 6)
+    const errors = new Float32Array((width + 2) * 3)
+    const nextErrors = new Float32Array((width + 2) * 3)
+    for (let y = 0; y < height; y++) {
+      nextErrors.fill(0)
+      for (let x = 0; x < width; x++) {
+        const p = (y * width + x) * 4
+        const e = (x + 1) * 3
+        const r = Math.max(0, Math.min(255, rgba[p] + errors[e]))
+        const g = Math.max(0, Math.min(255, rgba[p + 1] + errors[e + 1]))
+        const b = Math.max(0, Math.min(255, rgba[p + 2] + errors[e + 2]))
+        const ri = Math.round(r * 5 / 255), gi = Math.round(g * 6 / 255), bi = Math.round(b * 5 / 255)
+        indices[y * width + x] = ri * 42 + gi * 6 + bi
+        const er = r - levels[ri], eg = g - gi * 255 / 6, eb = b - levels[bi]
+        for (let k = 0; k < 3; k++) {
+          const value = k === 0 ? er : k === 1 ? eg : eb
+          errors[e + 3 + k] += value * 7 / 16
+          nextErrors[e - 3 + k] += value * 3 / 16
+          nextErrors[e + k] += value * 5 / 16
+          nextErrors[e + 3 + k] += value / 16
+        }
+      }
+      errors.set(nextErrors)
+    }
     push(0x21, 0xF9, 0x04, 0x00, ...word(delay), 0, 0)
     push(0x2C, 0, 0, 0, 0, ...word(width), ...word(height), 0)
     push(8)

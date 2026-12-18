@@ -489,7 +489,7 @@ export async function boot(bytes) {
     if (!context) throw new Error(english ? 'Could not create the recording surface.' : 'ساخت سطح ضبط امکان‌پذیر نیست.')
     const current = {
       kind, width, height, context, surface, includeOverlay: kind === 'gif' && by('gifOverlayOption')?.checked === true, frame: x.frame, playing, loop, rate,
-      motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity,
+      motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], motionFrames: 0, lastFrame: -Infinity,
       language: english ? 'en' : 'fa', title: m.label, description: m.description, events: (m.events || []).map(event => ({ frame: event.frame, label: event.label })), shownEvents: new Set(), holdFrame: null, holdFramesRemaining: 0,
       group: m.parts ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی') : faGroup(m.group),
       handLabel: x.pair ? (english ? 'Both hands' : 'هر دو دست') : x.hand === 'l' ? (english ? 'Left hand' : 'دست چپ') : (english ? 'Right hand' : 'دست راست'),
@@ -1148,13 +1148,14 @@ export async function boot(bytes) {
         const eventShown = recording.includeOverlay && paintGifOverlay(recording, x.frame)
         const frameData = recording.context.getImageData(0, 0, recording.width, recording.height).data
         recording.frames.push(frameData)
+        recording.motionFrames++
         if (eventShown) {
           recording.holdFrame = frameData
           recording.holdFramesRemaining = 6
         } else recording.holdFrame = null
       }
       recording.lastFrame = now
-      if (recording.frames.length >= 140) finishAnimationCapture(english ? 'GIF reached its 10-second safety limit.' : 'ضبط GIF به محدودیت ۱۰ ثانیه رسید.')
+      if (recording.motionFrames >= 140) finishAnimationCapture(english ? 'GIF reached its 10-second motion limit.' : 'ضبط حرکت GIF به محدودیت ۱۰ ثانیه رسید.')
     }
     requestAnimationFrame(tick)
   }

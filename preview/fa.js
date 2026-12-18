@@ -270,7 +270,28 @@ Wrap=دورگرفتن
 Zero=صفر`;
 const events = Object.fromEntries(eventPairs.split('\n').map(line => { const i=line.indexOf('='); return [line.slice(0,i),line.slice(i+1)] }));
 const groups = {Presence:'حالت و واکنش',Signals:'اشاره‌ها',Dexterity:'مهارت انگشتان',Touch:'لمس',Grips:'گرفتن',Manipulation:'کار با اشیا',Climbing:'صخره‌نوردی',Exchange:'تعامل و تبادل'};
+const originalCatalog = new WeakMap()
+function rememberOriginal(catalog) {
+  if (originalCatalog.has(catalog)) return
+  originalCatalog.set(catalog, catalog.takes.map(take => ({
+    label: take.label,
+    description: take.description,
+    events: (take.events || []).map(event => event.label)
+  })))
+}
+export function restoreCatalog(catalog) {
+  const saved = originalCatalog.get(catalog)
+  if (!saved) return catalog
+  for (const [i, take] of catalog.takes.entries()) {
+    take.label = saved[i].label
+    take.description = saved[i].description
+    delete take.groupFa
+    for (const [j, event] of (take.events || []).entries()) event.label = saved[i].events[j]
+  }
+  return catalog
+}
 export function localizeCatalog(catalog) {
+  rememberOriginal(catalog)
   for (const take of catalog.takes) {
     take.label = labels[take.id] || take.label;
     take.description = descriptions[take.id] || take.description;

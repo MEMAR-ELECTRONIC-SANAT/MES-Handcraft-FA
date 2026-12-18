@@ -397,7 +397,7 @@ export async function boot(bytes) {
       return
     }
     modal(english ? 'Export animation' : 'خروجی انیمیشن',
-      '<p>' + (english ? 'Record the selected 3D motion for one complete cycle. The current hand mode and camera view are preserved.' : 'از حرکت سه‌بعدی انتخاب‌شده یک دور کامل ضبط می‌شود. حالت دست و زاویه دوربین فعلی حفظ خواهد شد.') + '</p>' +
+      '<p>' + (english ? 'Record the selected 3D motion for one complete cycle. The recording uses the exact current camera angle and direction.' : 'از حرکت سه‌بعدی انتخاب‌شده یک دور کامل ضبط می‌شود. حالت دست و ضبط دقیقاً از همان زاویه و جهت دوربین فعلی سایت انجام می‌شود.') + '</p>' +
       '<label class="field">' + (english ? 'Format' : 'قالب خروجی') + '<select id="animationFormat"><option value="webm">WebM · video</option><option value="gif">GIF · animated image</option></select></label>' +
       '<label class="field" id="fpsField">' + (english ? 'Frame rate' : 'نرخ فریم') + '<select id="animationFps"><option value="15">15 FPS</option><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label>' +
       '<label class="field" id="widthField">' + (english ? 'Video width' : 'عرض ویدئو') + '<select id="animationWidth"><option value="480">480 px</option><option value="720" selected>720 px</option><option value="1080">1080 px</option></select></label>' +

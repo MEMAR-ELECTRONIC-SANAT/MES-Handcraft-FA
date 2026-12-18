@@ -180,6 +180,12 @@ export function menu(button, name, choices = [], value = '', placeholder = '') {
   options(choices, value)
   return {
     options,
+    setLabel(label, empty = placeholder) {
+      button.setAttribute('aria-label', label)
+      list.setAttribute('aria-label', label)
+      placeholder = empty
+      display(selected)
+    },
     close,
     sync(index) {
       if (list.hidden && index !== selected) display(index)

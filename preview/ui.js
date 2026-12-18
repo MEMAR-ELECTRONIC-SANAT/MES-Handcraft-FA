@@ -618,7 +618,7 @@ export async function boot(bytes) {
         '</div>' +
       '</div>'
     )
-  )
+  })
   setupImports(play, choose)
   const pointers = new Map()
   function scaleبزرگ‌نمایی(d) {

@@ -6,7 +6,7 @@ import { interaction } from './interaction.js'
 import { newPlayer } from './player.js'
 import { keyframes, view } from './views.js'
 import cards from './stills.json'
-import { localizeCatalog, restoreCatalog } from './fa.js'
+import { localizeCatalog, restoreCatalog, localizeText, restoreText } from './fa.js'
 import { encodeGIF } from './gif.js'
 import clips from '../library/catalog.json'
 import objects from '../library/objects.json'
@@ -725,6 +725,12 @@ export async function boot(bytes) {
         entry.parts = take.parts
       }
     }
+    const sequenceEntry = play.sequence
+    sequenceEntry.label = english ? 'Catch and recover' : 'گرفتن گیره و بازیابی'
+    sequenceEntry.description = english
+      ? 'This sequence consists of five motions. Start at frame ' + (sequenceEntry.hostSyncFrame - sequenceEntry.localSyncFrame) + ' in a 60 FPS video so the hand reaches frame ' + sequenceEntry.hostSyncFrame + '.'
+      : 'این توالی از پنج حرکت تشکیل شده است. حرکت را از فریم ' + (sequenceEntry.hostSyncFrame - sequenceEntry.localSyncFrame) + ' در ویدیوی ۶۰ فریم بر ثانیه آغاز کنید تا دست در فریم ' + sequenceEntry.hostSyncFrame + '.'
+    for (const event of sequenceEntry.events || []) event.label = english ? restoreText(event.label) : localizeText(event.label)
     const labels = english
       ? { browse:'Browse motions', library:'Motion library', dismiss:'Close motion library', search:'Search motions', category:'All categories', left:'Left', right:'Right', pair:'Both', showProp:'Object', showWrist:'Wrist motion', custom:'My rig', camera:'Camera', reset:'Reset view', full:'Fullscreen', palm:'Palm', back:'Back of hand', profile:'Side view', finish:'Done', time:'Animation frame', play:'Play or pause', prev:'Previous frame', next:'Next frame', repeat:'Loop playback', events:'Motion events', stage:'3D hand animation' }
       : { browse:'مرور حرکت‌ها', library:'کتابخانه حرکت‌ها', dismiss:'بستن کتابخانه حرکت‌ها', search:'جست‌وجوی حرکت‌ها', category:'همه دسته‌ها', left:'چپ', right:'راست', pair:'هر دو', showProp:'شیء', showWrist:'حرکت مچ', custom:'ریگ من', camera:'دوربین', reset:'بازنشانی نما', full:'تمام‌صفحه', palm:'کف دست', back:'پشت دست', profile:'نمای جانبی', finish:'تمام', time:'فریم انیمیشن', play:'پخش یا مکث', prev:'فریم قبلی', next:'فریم بعدی', repeat:'تکرار خودکار', events:'رویدادهای حرکت', stage:'نمای سه‌بعدی دست' }
@@ -753,6 +759,9 @@ export async function boot(bytes) {
     by('help').querySelector('span').textContent = english ? 'Help' : 'کمک'
     by('about').querySelector('span').textContent = english ? 'About' : 'درباره ما'
     by('fit').querySelector('span').textContent = english ? 'Rig' : 'تنظیم ریگ'
+    by('fit').title = english ? 'Set up a character rig' : 'تنظیم ریگ کاراکتر'
+    by('export').title = english ? 'Export motion data' : 'خروجی داده‌های حرکت'
+    by('animation').title = english ? 'Export animation' : 'خروجی انیمیشن'
     by('export').querySelector('span').textContent = english ? 'Export' : 'خروجی کلیپ'
     by('animation').querySelector('span').textContent = recording ? (english ? 'Stop recording' : 'پایان ضبط') : (english ? 'Animation' : 'انیمیشن')
     by('mode').setAttribute('aria-label', english ? 'Hand selection' : 'دست')

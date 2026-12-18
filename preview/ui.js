@@ -373,7 +373,7 @@ export async function boot(bytes) {
     ctx.fillText(current.group + '  ·  ' + current.handLabel, x, pad + titleSize + 5, w - pad * 2)
     ctx.fillStyle = '#d7e0e9'
     ctx.font = '400 ' + smallSize + 'px system-ui, sans-serif'
-    const words = String(current.description || '').split(/\\s+/)
+    const words = String(current.description || '').split(/\s+/)
     const lines = []
     let line = ''
     for (const word of words) {

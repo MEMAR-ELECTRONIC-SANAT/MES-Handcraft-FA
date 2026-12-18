@@ -681,7 +681,7 @@ export async function boot(bytes) {
     by('about').querySelector('span').textContent = english ? 'About' : 'درباره ما'
     by('fit').querySelector('span').textContent = english ? 'Rig' : 'تنظیم ریگ'
     by('export').querySelector('span').textContent = english ? 'Export' : 'خروجی کلیپ'
-    if (!recording) by('animation').querySelector('span').textContent = english ? 'Animation' : 'انیمیشن'
+    by('animation').querySelector('span').textContent = recording ? (english ? 'Stop recording' : 'پایان ضبط') : (english ? 'Animation' : 'انیمیشن')
     by('mode').setAttribute('aria-label', english ? 'Hand selection' : 'دست')
     by('markers').setAttribute('aria-label', english ? 'Motion event markers' : 'نقاط رویداد حرکت')
     document.querySelector('.speeds').setAttribute('aria-label', english ? 'Playback speed' : 'سرعت پخش')

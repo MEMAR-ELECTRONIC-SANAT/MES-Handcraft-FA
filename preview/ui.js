@@ -363,7 +363,7 @@ export async function boot(bytes) {
     if (!context) throw new Error(english ? 'Could not create the recording surface.' : 'ساخت سطح ضبط امکان‌پذیر نیست.')
     const current = {
       kind, width, height, context, surface, frame: x.frame, playing, loop, rate,
-      motion: m.id, hand: x.pair ? 'both' : state.hand, frames: [], lastFrame: -Infinity
+      motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity
     }
     if (kind === 'webm') {
       if (!surface.captureStream || !window.MediaRecorder) throw new Error(english ? 'WebM recording is not supported by this browser.' : 'ضبط WebM در این مرورگر پشتیبانی نمی‌شود.')

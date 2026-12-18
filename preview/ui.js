@@ -11,6 +11,8 @@ import clips from '../library/catalog.json'
 import objects from '../library/objects.json'
 import { unpack, motions } from '../retarget/glb.js'
 const by = (id) => document.getElementById(id)
+const english = new URLSearchParams(location.search).get('lang') === 'en'
+const languageUrl = (lang) => location.pathname + (location.hash || '#Loop') + '?lang=' + lang
 const image = new Map()
 const icons = {
   turnleft: 'M20 12H4l6-6M4 12l6 6',
@@ -59,7 +61,7 @@ const narrow = matchMedia('(max-width:620px)')
 const { min, max, round, floor, abs } = Math
 const clamp = T.MathUtils.clamp
 const frameLabel = (f) => (f / 60).toFixed(2) + ' ثانیه'
-const faGroup = (g) => ({ Presence: 'حالت و واکنش', Signals: 'اشاره‌ها', Dexterity: 'مهارت انگشتان', Touch: 'لمس', Grips: 'گرفتن', Manipulation: 'کار با اشیا', Climbing: 'صخره‌نوردی', Exchange: 'تعامل و تبادل' }[g] || g)
+const faGroup = (g) => english ? ({ Presence:'Presence', Signals:'Signals', Dexterity:'Dexterity', Touch:'Touch', Grips:'Grips', Manipulation:'Manipulation', Climbing:'Climbing', Exchange:'Exchange' }[g] || g) : ({ Presence: 'حالت و واکنش', Signals: 'اشاره‌ها', Dexterity: 'مهارت انگشتان', Touch: 'لمس', Grips: 'گرفتن', Manipulation: 'کار با اشیا', Climbing: 'صخره‌نوردی', Exchange: 'تعامل و تبادل' }[g] || g)
 const nextTick = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
 function download(name, bytes, type = 'application/octet-stream') {
   const a = document.createElement('a')
@@ -243,7 +245,7 @@ export async function boot(bytes) {
   const canvas = by('stage'),
     port = by('viewport')
   const stage = createStage(canvas, { shadows: narrow.matches ? 1024 : 2048 })
-  localizeCatalog(clips)
+  if (!english) localizeCatalog(clips)
   const play = await newPlayer(stage, bytes, clips, objects)
   const finish = surfaceFinish(stage.studio, play.actors)
   const x = play.state
@@ -533,6 +535,23 @@ export async function boot(bytes) {
       tell(e.message)
     }
   })
+  click('language', () => location.href = languageUrl(english ? 'fa' : 'en'))
+  if (english) {
+    document.documentElement.lang = 'en'
+    document.documentElement.dir = 'ltr'
+    const labels = { browse:'Browse motions', library:'Motion library', dismiss:'Close motion library', search:'Search motions', category:'All categories', left:'Left', right:'Right', pair:'Both', showProp:'Object', showWrist:'Wrist motion', custom:'My rig', camera:'Camera', reset:'Reset view', full:'Fullscreen', palm:'Palm', back:'Back of hand', profile:'Side view', finish:'Done', time:'Animation frame', play:'Play or pause', prev:'Previous frame', next:'Next frame', repeat:'Loop playback', events:'Motion events', stage:'3D hand animation' }
+    for (const [id,label] of Object.entries(labels)) { const el=by(id); if(!el)continue; if(['search','time'].includes(id))el.setAttribute('aria-label',label);else if(['browse','dismiss','reset','full','play','prev','next','repeat','stage'].includes(id)){el.setAttribute('aria-label',label);el.title=label}else if(['library','player'].includes(id))el.setAttribute('aria-label',label);else el.textContent=label }
+    by('summary').textContent='64 motions'
+    by('search').placeholder='Search motions'
+    by('repository').querySelector('span').textContent='GitHub'
+    by('language').innerHTML='<span>فارسی</span>'; by('language').title='Switch to Persian'; by('language').setAttribute('aria-label','Switch to Persian')
+    by('help').querySelector('span').textContent='Help'; by('about').querySelector('span').textContent='About'
+    by('fit').querySelector('span').textContent='Rig'; by('export').querySelector('span').textContent='Export'
+    by('mode').setAttribute('aria-label','Hand selection'); by('markers').setAttribute('aria-label','Motion event markers')
+    document.querySelector('.speeds').setAttribute('aria-label','Playback speed')
+    document.querySelector('.skip').textContent='Skip to animation preview'
+    by('keys').textContent='Use controls to rotate, pan, or zoom. Arrow keys rotate, Shift+arrows pan, plus/minus zoom, and R resets the view.'
+  }
   click('help', () => {
     modal(
       'راهنمای کامل برنامه و وب‌سایت',

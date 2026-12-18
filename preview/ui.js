@@ -6,13 +6,18 @@ import { interaction } from './interaction.js'
 import { newPlayer } from './player.js'
 import { keyframes, view } from './views.js'
 import cards from './stills.json'
-import { localizeCatalog } from './fa.js'
+import { localizeCatalog, restoreCatalog } from './fa.js'
 import clips from '../library/catalog.json'
 import objects from '../library/objects.json'
 import { unpack, motions } from '../retarget/glb.js'
 const by = (id) => document.getElementById(id)
-const english = new URLSearchParams(location.search).get('lang') === 'en'
-const languageUrl = (lang) => location.pathname + '?lang=' + lang + (location.hash || '#Loop')
+const requestedLanguage = new URLSearchParams(location.search).get('lang')
+let english = requestedLanguage ? requestedLanguage === 'en' : (() => {
+  try { return localStorage.getItem('mes-handcraft-language') === 'en' } catch { return false }
+})()
+let applyLanguage = null
+document.documentElement.lang = english ? 'en' : 'fa'
+document.documentElement.dir = english ? 'ltr' : 'rtl'
 const image = new Map()
 const icons = {
   turnleft: 'M20 12H4l6-6M4 12l6 6',
@@ -55,14 +60,25 @@ document
   .forEach((b) => b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon)))
 const on = (el, what, fn) => (typeof el === 'string' ? by(el) : el).addEventListener(what, fn)
 const click = (id, fn) => on(id, 'click', fn)
-// Keep language switching available even before the 3D model finishes loading.
-click('language', () => location.assign(languageUrl(english ? 'fa' : 'en')))
+// Language changes are applied in-place; the 3D scene is never reloaded.
+click('language', () => {
+  english = !english
+  try { localStorage.setItem('mes-handcraft-language', english ? 'en' : 'fa') } catch {}
+  const url = new URL(location.href)
+  url.searchParams.set('lang', english ? 'en' : 'fa')
+  history.replaceState(null, '', url.pathname + url.search + url.hash)
+  document.documentElement.lang = english ? 'en' : 'fa'
+  document.documentElement.dir = english ? 'ltr' : 'rtl'
+  const label = by('language')?.querySelector('span')
+  if (label) label.textContent = english ? 'فارسی' : 'English'
+  applyLanguage?.()
+})
 const pressed = (id, b) => by(id).setAttribute('aria-pressed', String(!!b))
 const mobile = matchMedia('(max-width:880px)')
 const narrow = matchMedia('(max-width:620px)')
 const { min, max, round, floor, abs } = Math
 const clamp = T.MathUtils.clamp
-const frameLabel = (f) => (f / 60).toFixed(2) + ' ثانیه'
+const frameLabel = (f) => (f / 60).toFixed(2) + (english ? ' s' : ' ثانیه')
 const faGroup = (g) => english ? ({ Presence:'Presence', Signals:'Signals', Dexterity:'Dexterity', Touch:'Touch', Grips:'Grips', Manipulation:'Manipulation', Climbing:'Climbing', Exchange:'Exchange' }[g] || g) : ({ Presence: 'حالت و واکنش', Signals: 'اشاره‌ها', Dexterity: 'مهارت انگشتان', Touch: 'لمس', Grips: 'گرفتن', Manipulation: 'کار با اشیا', Climbing: 'صخره‌نوردی', Exchange: 'تعامل و تبادل' }[g] || g)
 const nextTick = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
 function download(name, bytes, type = 'application/octet-stream') {
@@ -294,7 +310,7 @@ export async function boot(bytes) {
     playing = b
     last = 0
     by('play').innerHTML = icon(playing ? 'pause' : 'play')
-    by('play').setAttribute('aria-label', playing ? 'مکث' : 'پخش')
+    by('play').setAttribute('aria-label', playing ? (english ? 'Pause' : 'مکث') : (english ? 'Play' : 'پخش'))
     show()
   }
   function speeds(r) {
@@ -304,12 +320,12 @@ export async function boot(bytes) {
       .forEach((el) => el.setAttribute('aria-pressed', String(Number(el.dataset.rate) === r)))
   }
   const events = by('events')
-  const jumps = menu(events, 'رفتن به رویداد', [], '', 'رفتن به رویداد')
+  const jumps = menu(events, english ? 'Motion events' : 'رفتن به رویداد', [], '', english ? 'Select an event' : 'رفتن به رویداد')
   function markers() {
     const last = m.frames - 1
     by('markers').replaceChildren()
-    jumps.options(m.events.map((e) => [String(e.frame), e.label, 'فریم ' + e.frame]))
-    by('description').textContent = m.events.map((e) => e.label + ' در فریم ' + e.frame).join('. ') + '.'
+    jumps.options(m.events.map((e) => [String(e.frame), e.label, (english ? 'Frame ' : 'فریم ') + e.frame]))
+    by('description').textContent = m.events.map((e) => e.label + (english ? ' at frame ' : ' در فریم ') + e.frame).join('. ') + '.'
     for (const e of m.events) {
       const b = document.createElement('button')
       b.dataset.f = e.frame
@@ -377,14 +393,14 @@ export async function boot(bytes) {
     if (!preserve) x.frame = keyframes[id] ?? round(m.frames * 0.44)
     x.pair = pairable(m)
     by('family').textContent = m.parts
-      ? 'صخره‌نوردی / توالی حرکتی'
+      ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی')
       : faGroup(m.group) +
         '  /  ' +
         String(clips.takes.filter((k) => k.group === m.group).indexOf(m) + 1).padStart(2, '0')
     by('title').textContent = m.label
     by('note').textContent = m.description
     by('time').max = m.frames - 1
-    by('source').textContent = frameLabel(m.frames - 1) + ' · ۶۰ فریم بر ثانیه'
+    by('source').textContent = english ? frameLabel(m.frames - 1) + ' · 60 frames per second' : frameLabel(m.frames - 1) + ' · ۶۰ فریم بر ثانیه'
     buttons.get(old)?.removeAttribute('aria-current')
     buttons.get(id)?.setAttribute('aria-current', 'true')
     controls()
@@ -401,7 +417,7 @@ export async function boot(bytes) {
       } catch {}
   }
   const order = ['Grips', 'Manipulation', 'Climbing', 'Exchange', 'Touch', 'Signals', 'Presence', 'Dexterity']
-  menu(by('category'), 'فیلتر بر اساس دسته', [
+  const categories = menu(by('category'), english ? 'Filter by category' : 'فیلتر بر اساس دسته', [
     ['', 'همه دسته‌ها', String(clips.takes.length)],
     ...order.map((section) => [
       section,
@@ -438,7 +454,7 @@ export async function boot(bytes) {
         const b = content.appendChild(document.createElement('button'))
         b.id = 'linked'
         b.dataset.key = recipe.id
-        b.innerHTML = icon('play') + '<span>' + recipe.label + '</span><em>5 clips</em>'
+        b.innerHTML = icon('play') + '<span>' + recipe.label + '</span><em>' + (english ? '5 clips' : '۵ حرکت') + '</em>'
         b.onclick = () => {
           choose(recipe.id)
           seek(0, false)
@@ -457,7 +473,7 @@ export async function boot(bytes) {
           c.label +
           '<em>' +
           frameLabel(c.frames - 1) +
-          (c.loop ? ' · چرخه' : pairable(c) ? ' · دو دست' : '') +
+          (c.loop ? (english ? ' · Loop' : ' · چرخه') : pairable(c) ? (english ? ' · Both hands' : ' · دو دست') : '') +
           '</em></span>'
         b.dataset.key = c.id
         buttons.set(c.id, b)
@@ -467,8 +483,8 @@ export async function boot(bytes) {
     }
     results.replaceChildren(content)
     if (!buttons.size)
-      results.innerHTML = '<div class="empty">موردی پیدا نشد. حرکت، شیء یا دسته دیگری جست‌وجو کنید.</div>'
-    by('count').textContent = new Intl.NumberFormat('fa-IR').format(buttons.size) + ' حرکت'
+      results.innerHTML = '<div class="empty">' + (english ? 'No matches. Try another motion, object, or category.' : 'موردی پیدا نشد. حرکت، شیء یا دسته دیگری جست‌وجو کنید.') + '</div>'
+    by('count').textContent = new Intl.NumberFormat(english ? 'en-US' : 'fa-IR').format(buttons.size) + (english ? ' motions' : ' حرکت')
     results.scrollTop = 0
   }
   on('category', 'change', list)
@@ -537,22 +553,58 @@ export async function boot(bytes) {
       tell(e.message)
     }
   })
-  if (english) {
-    document.documentElement.lang = 'en'
-    document.documentElement.dir = 'ltr'
-    const labels = { browse:'Browse motions', library:'Motion library', dismiss:'Close motion library', search:'Search motions', category:'All categories', left:'Left', right:'Right', pair:'Both', showProp:'Object', showWrist:'Wrist motion', custom:'My rig', camera:'Camera', reset:'Reset view', full:'Fullscreen', palm:'Palm', back:'Back of hand', profile:'Side view', finish:'Done', time:'Animation frame', play:'Play or pause', prev:'Previous frame', next:'Next frame', repeat:'Loop playback', events:'Motion events', stage:'3D hand animation' }
-    for (const [id,label] of Object.entries(labels)) { const el=by(id); if(!el)continue; if(['search','time'].includes(id))el.setAttribute('aria-label',label);else if(['browse','dismiss','reset','full','play','prev','next','repeat','stage'].includes(id)){el.setAttribute('aria-label',label);el.title=label}else if(['library','player'].includes(id))el.setAttribute('aria-label',label);else el.textContent=label }
-    by('summary').textContent='64 motions'
-    by('search').placeholder='Search motions'
-    document.querySelector('.repository span').textContent='GitHub'
-    by('language').innerHTML='<span>فارسی</span>'; by('language').title='Switch to Persian'; by('language').setAttribute('aria-label','Switch to Persian')
-    by('help').querySelector('span').textContent='Help'; by('about').querySelector('span').textContent='About'
-    by('fit').querySelector('span').textContent='Rig'; by('export').querySelector('span').textContent='Export'
-    by('mode').setAttribute('aria-label','Hand selection'); by('markers').setAttribute('aria-label','Motion event markers')
-    document.querySelector('.speeds').setAttribute('aria-label','Playback speed')
-    document.querySelector('.skip').textContent='Skip to animation preview'
-    by('keys').textContent='Use controls to rotate, pan, or zoom. Arrow keys rotate, Shift+arrows pan, plus/minus zoom, and R resets the view.'
+  applyLanguage = () => {
+    document.documentElement.lang = english ? 'en' : 'fa'
+    document.documentElement.dir = english ? 'ltr' : 'rtl'
+    if (english) restoreCatalog(clips)
+    else localizeCatalog(clips)
+    const labels = english
+      ? { browse:'Browse motions', library:'Motion library', dismiss:'Close motion library', search:'Search motions', category:'All categories', left:'Left', right:'Right', pair:'Both', showProp:'Object', showWrist:'Wrist motion', custom:'My rig', camera:'Camera', reset:'Reset view', full:'Fullscreen', palm:'Palm', back:'Back of hand', profile:'Side view', finish:'Done', time:'Animation frame', play:'Play or pause', prev:'Previous frame', next:'Next frame', repeat:'Loop playback', events:'Motion events', stage:'3D hand animation' }
+      : { browse:'مرور حرکت‌ها', library:'کتابخانه حرکت‌ها', dismiss:'بستن کتابخانه حرکت‌ها', search:'جست‌وجوی حرکت‌ها', category:'همه دسته‌ها', left:'چپ', right:'راست', pair:'هر دو', showProp:'شیء', showWrist:'حرکت مچ', custom:'ریگ من', camera:'دوربین', reset:'بازنشانی نما', full:'تمام‌صفحه', palm:'کف دست', back:'پشت دست', profile:'نمای جانبی', finish:'تمام', time:'فریم انیمیشن', play:'پخش یا مکث', prev:'فریم قبلی', next:'فریم بعدی', repeat:'تکرار خودکار', events:'رویدادهای حرکت', stage:'نمای سه‌بعدی دست' }
+    for (const [id,label] of Object.entries(labels)) {
+      const el = by(id)
+      if (!el) continue
+      if (['search','time'].includes(id)) el.setAttribute('aria-label',label)
+      else if (['browse','dismiss','reset','full','play','prev','next','repeat','stage'].includes(id)) { el.setAttribute('aria-label',label); el.title=label }
+      else if (['library','player'].includes(id)) el.setAttribute('aria-label',label)
+      else if (['category','events'].includes(id)) el.setAttribute('aria-label',label)
+      else if (['showProp','showWrist','custom','left','right','pair','camera','palm','back','profile','finish'].includes(id)) el.textContent=label
+    }
+    by('summary').textContent = english ? '64 motions' : '۶۴ حرکت'
+    by('search').placeholder = english ? 'Search motions' : 'جست‌وجوی حرکت‌ها'
+    document.querySelector('.repository span').textContent = english ? 'GitHub' : 'گیت‌هاب'
+    by('language').querySelector('span').textContent = english ? 'فارسی' : 'English'
+    by('language').title = english ? 'Switch to Persian' : 'تغییر زبان به انگلیسی'
+    by('language').setAttribute('aria-label', english ? 'Switch to Persian' : 'تغییر زبان به انگلیسی')
+    by('help').querySelector('span').textContent = english ? 'Help' : 'کمک'
+    by('about').querySelector('span').textContent = english ? 'About' : 'درباره ما'
+    by('fit').querySelector('span').textContent = english ? 'Rig' : 'تنظیم ریگ'
+    by('export').querySelector('span').textContent = english ? 'Export' : 'خروجی کلیپ'
+    by('mode').setAttribute('aria-label', english ? 'Hand selection' : 'دست')
+    by('markers').setAttribute('aria-label', english ? 'Motion event markers' : 'نقاط رویداد حرکت')
+    document.querySelector('.speeds').setAttribute('aria-label', english ? 'Playback speed' : 'سرعت پخش')
+    document.querySelector('.skip').textContent = english ? 'Skip to animation preview' : 'رفتن به پیش‌نمایش انیمیشن'
+    by('keys').textContent = english
+      ? 'Use controls to rotate, pan, or zoom. Arrow keys rotate, Shift+arrows pan, plus/minus zoom, and R resets the view.'
+      : 'برای چرخاندن، جابه‌جایی یا بزرگ‌نمایی دوربین از کنترل‌ها استفاده کنید. کلیدهای جهت‌نما برای چرخش، Shift و جهت‌نما برای جابه‌جایی، مثبت و منفی برای بزرگ‌نمایی و R برای بازنشانی است.'
+    const moveLabels = english ? ['Rotate','Pan','Zoom'] : ['چرخش','جابه‌جایی','بزرگ‌نمایی']
+    ;[...by('move').children].forEach((row,i) => { if(row.firstElementChild) row.firstElementChild.textContent = moveLabels[i] || '' })
+    categories.setLabel(english ? 'Filter by category' : 'فیلتر بر اساس دسته', english ? 'All categories' : 'همه دسته‌ها')
+    categories.options([
+      ['', english ? 'All categories' : 'همه دسته‌ها', String(clips.takes.length)],
+      ...order.map(section => [section, faGroup(section), String(clips.takes.filter(t => t.group === section).length)])
+    ], by('category').value || '')
+    jumps.setLabel(english ? 'Motion events' : 'رفتن به رویداد', english ? 'Select an event' : 'رفتن به رویداد')
+    const scroll = results.scrollTop
+    list()
+    results.scrollTop = scroll
+    const savedLook = look ? { ...look } : null
+    const savedPan = pan?.clone()
+    const savedZoom = zoom
+    if (x.id && play.lookup.has(x.id)) choose(x.id, true)
+    if (savedLook) { look = savedLook; pan = savedPan; zoom = savedZoom; show() }
   }
+  applyLanguage()
   click('help', () => {
     if (english) { modal('Handcraft — User Guide', '<div class="guide-content" dir="ltr"><p class="guide-lead">Handcraft is an interactive tool to explore, inspect, retarget, and export human hand animations.</p><h3>Motion library</h3><ul><li>Select a motion from the side library. Search by name or filter by category. On narrow screens, open the library with its list button.</li><li>The central 3D viewport shows the animation. Supported clips can be viewed with the left hand, right hand, or both hands.</li><li>Toggle Object to show props, Wrist Motion to show wrist animation, and My Rig after importing a custom rig.</li></ul><h3>Playback and timeline</h3><ul><li>Play/Pause starts or stops animation. Previous/Next step frame by frame.</li><li>Drag the timeline to seek. Event markers indicate key moments; select one to jump to its frame.</li><li>Playback speed: 0.25×, 0.5×, or 1×. Loop enables continuous playback. Reference rate is 60 fps.</li></ul><h3>Camera</h3><ul><li>Drag on the model to orbit; hold Shift while dragging to pan.</li><li>Use the mouse wheel or a two-finger gesture to zoom.</li><li>Palm, Back, and Side View are preset angles. Reset restores the default view; Fullscreen expands the viewport.</li></ul><h3>Rigging and export</h3><ul><li>Import a rigged GLB character to retarget hand motions. An optional JSON bone map is supported. Fit-to-finger-width and keep-rest-pose options are available. The rig needs compatible wrist and finger bones.</li><li>Select a motion and hand, then choose target skeleton and output format: full interaction GLB, finger-motion GLB, JSON rotations/timing, all motions, or catalog. Wrist motion can be included in supported formats.</li><li>Processing runs locally in your browser. Click Download to save the result.</li></ul><h3>Keyboard shortcuts</h3><ul><li><kbd>Space</kbd> Play/Pause</li><li><kbd>←</kbd>/<kbd>→</kbd> Previous/Next frame</li><li><kbd>Home</kbd> First frame; <kbd>End</kbd> Last frame</li><li>In the viewport: arrows orbit, Shift+arrows pan, <kbd>+</kbd>/<kbd>-</kbd> zoom, <kbd>R</kbd> reset.</li></ul><h3>Website</h3><p>This is the MES-hosted bilingual adaptation of the open-source Handcraft project. Use a recent Firefox, Chrome, or Edge with WebGL 2 enabled. Initial model loading may take a little time; the browser can cache the model.</p><p class="guide-note">This community fork does not imply official affiliation or endorsement by the original developer. See the GitHub link in the header for source and changes.</p></div>'); return }
 
@@ -798,8 +850,8 @@ export async function boot(bytes) {
     by('time').value = x.frame
     by('timebar').style.setProperty('--at', (100 * x.frame) / (m.frames - 1) + '%')
     const key = round(x.frame)
-    by('stamp').innerHTML = 'Frame ' + key + ' <span>/ ' + (m.frames - 1) + '</span>'
-    by('time').setAttribute('aria-valuetext', 'Frame ' + key + ' of ' + (m.frames - 1))
+    by('stamp').innerHTML = (english ? 'Frame ' : 'فریم ') + key + ' <span>/ ' + (m.frames - 1) + '</span>'
+    by('time').setAttribute('aria-valuetext', (english ? 'Frame ' : 'فریم ') + key + (english ? ' of ' : ' از ') + (m.frames - 1))
     by('prev').setAttribute('aria-disabled', String(key === 0))
     by('next').setAttribute('aria-disabled', String(key === m.frames - 1))
     const eventIndex = m.events.findLastIndex((e) => e.frame <= key)
@@ -827,10 +879,10 @@ export async function boot(bytes) {
     if (dirty) draw()
     requestAnimationFrame(tick)
   }
-  list()
   speeds(1)
   const id = location.hash.substring(1)
   choose(play.lookup.has(id) ? id : 'Loop')
+  applyLanguage()
   buttons.get(x.id)?.scrollIntoView({ block: 'nearest' })
   run(false)
   resize()

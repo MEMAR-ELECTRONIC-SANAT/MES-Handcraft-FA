@@ -124,20 +124,20 @@ function setupImports(play, choose) {
   click('fit', () => {
     const target = play.custom()
     modal(
-      'تنظیم ریگ کاراکتر',
-      '<p>فایل GLB دارای اسکلت‌بندی انتخاب کنید. پیش‌نمایش سطح دست را نشان می‌دهد و پردازش روی همین دستگاه انجام می‌شود.</p>' +
+      (english ? 'Character rig setup' : 'تنظیم ریگ کاراکتر'),
+      '<p>' + (english ? 'Choose a rigged GLB file. The preview shows the hand surface, and processing runs locally on this device.' : 'فایل GLB دارای اسکلت‌بندی انتخاب کنید. پیش‌نمایش سطح دست را نشان می‌دهد و پردازش روی همین دستگاه انجام می‌شود.') + '</p>' +
         (target ? '<p id="loaded"></p>' : '') +
-        '<label class="field">فایل کاراکتر<input type="file" id="rigfile" accept=".glb"></label>' +
-        '<label class="field">نقشه استخوان‌بندی سفارشی (اختیاری)<input type="file" id="bonefile" accept=".json"></label>' +
-        '<label><input type="checkbox" id="fitWidth" checked>تنظیم بر اساس ضخامت انگشتان</label>' +
-        '<label><input type="checkbox" id="relative">حفظ خمیدگی اولیه مدل مقصد</label>' +
-        '<p>هر دست نگاشت‌شده به مچ و سه استخوان برای هر انگشت نیاز دارد. پس از خروجی، گرفتن اشیای خود را بررسی کنید.</p>' +
+        '<label class="field">' + (english ? 'Character file' : 'فایل کاراکتر') + '<input type="file" id="rigfile" accept=".glb"></label>' +
+        '<label class="field">' + (english ? 'Custom bone map (optional)' : 'نقشه استخوان‌بندی سفارشی (اختیاری)') + '<input type="file" id="bonefile" accept=".json"></label>' +
+        '<label><input type="checkbox" id="fitWidth" checked>' + (english ? 'Fit by finger thickness' : 'تنظیم بر اساس ضخامت انگشتان') + '</label>' +
+        '<label><input type="checkbox" id="relative">' + (english ? 'Preserve target model rest pose' : 'حفظ خمیدگی اولیه مدل مقصد') + '</label>' +
+        '<p>' + (english ? 'Each mapped hand requires a wrist and three bones per finger. Check your object grips after export.' : 'هر دست نگاشت‌شده به مچ و سه استخوان برای هر انگشت نیاز دارد. پس از خروجی، گرفتن اشیای خود را بررسی کنید.') + '</p>' +
         '<p class="error" role="status" id="errors"></p><div class="submit">' +
-        (target ? '<button id="clearRig">حذف ریگ</button>' : '') +
-        '<button class="accent" id="loadRig">تنظیم ریگ</button></div>'
+        (target ? '<button id="clearRig">' + (english ? 'Remove rig' : 'حذف ریگ') + '</button>' : '') +
+        '<button class="accent" id="loadRig">' + (english ? 'Set up rig' : 'تنظیم ریگ') + '</button></div>'
     )
     if (target) {
-      by('loaded').textContent = 'ریگ فعلی · ' + target.title
+      by('loaded').textContent = (english ? 'Current rig · ' : 'ریگ فعلی · ') + target.title
       click('clearRig', () => {
         play.remove()
         win.close()
@@ -150,15 +150,15 @@ function setupImports(play, choose) {
         submit = by('loadRig'),
         warning = by('errors')
       if (!file) {
-        warning.textContent = 'ابتدا فایل کاراکتر را انتخاب کنید.'
+        warning.textContent = english ? 'Select a character file first.' : 'ابتدا فایل کاراکتر را انتخاب کنید.'
         return
       }
       if (file.size > 160 * 1024 * 1024) {
-        warning.textContent = 'فایل کاراکتری کوچک‌تر از ۱۶۰ مگابایت انتخاب کنید.'
+        warning.textContent = english ? 'Choose a character file smaller than 160 MB.' : 'فایل کاراکتری کوچک‌تر از ۱۶۰ مگابایت انتخاب کنید.'
         return
       }
       submit.disabled = true
-      submit.textContent = 'در حال تنظیم…'
+      submit.textContent = english ? 'Setting up…' : 'در حال تنظیم…'
       warning.textContent = ''
       const keepRest = by('relative').checked,
         fit = by('fitWidth').checked
@@ -167,42 +167,41 @@ function setupImports(play, choose) {
         const result = await play.importRig(await file.arrayBuffer(), options, file.name)
         if (win.open) win.close()
         choose(state.id, true)
-        tell('بارگذاری شد: ' + result.title)
+        tell((english ? 'Loaded: ' : 'بارگذاری شد: ') + result.title)
       } catch (e) {
         warning.textContent = e.message
       } finally {
         submit.disabled = false
-        submit.textContent = 'تنظیم ریگ'
+        submit.textContent = english ? 'Set up rig' : 'تنظیم ریگ'
       }
     })
   })
   click('export', () => {
     const m = play.lookup.get(state.id),
-      side = state.hand === 'l' ? 'دست چپ' : 'دست راست'
+      side = state.hand === 'l' ? (english ? 'Left hand' : 'دست چپ') : (english ? 'Right hand' : 'دست راست')
     modal(
-      'خروجی گرفتن از حرکت',
+      (english ? 'Export motion' : 'خروجی گرفتن از حرکت'),
       '<p>' +
         m.label +
         ' · ' +
         side +
-        ' · ۶۰ فریم بر ثانیه</p>' +
-        '<div class="field"><label for="destination">اسکلت</label><button id="destination" type="button"></button></div>' +
-        '<div class="field"><label for="format">قالب</label><button id="format" type="button"></button></div>' +
-        '<label id="layerOption"><input type="checkbox" id="wristOption">افزودن حرکت مچ</label><p id="advice"></p><p class="error" id="failed" role="alert"></p><div class="submit"><button id="save" class="accent">' +
-        icon('save') +
-        'دانلود</button></div>'
+        (english ? ' · 60 FPS</p>' : ' · ۶۰ فریم بر ثانیه</p>') +
+        '<div class="field"><label for="destination">' + (english ? 'Rig' : 'اسکلت') + '</label><button id="destination" type="button"></button></div>' +
+        '<div class="field"><label for="format">' + (english ? 'Format' : 'قالب') + '</label><button id="format" type="button"></button></div>' +
+        '<label id="layerOption"><input type="checkbox" id="wristOption">' + (english ? 'Include wrist motion' : 'افزودن حرکت مچ') + '</label><p id="advice"></p><p class="error" id="failed" role="alert"></p><div class="submit"><button id="save" class="accent">' +
+        icon('save') + (english ? 'Download' : 'دانلود') + '</button></div>'
     )
-    const rigs = [['reference', 'دست‌های مرجع']]
-    if (play.custom()) rigs.push(['custom', 'کاراکتر من'])
-    menu(by('destination'), 'اسکلت', rigs, state.showTarget ? 'custom' : 'reference')
+    const rigs = [['reference', english ? 'Reference hands' : 'دست‌های مرجع']]
+    if (play.custom()) rigs.push(['custom', english ? 'My character' : 'کاراکتر من'])
+    menu(by('destination'), english ? 'Rig' : 'اسکلت', rigs, state.showTarget ? 'custom' : 'reference')
     const layers = [
-      ['clip', 'لایه انگشتان', '.glb'],
-      ['keys', 'چرخش‌های محلی و زمان‌بندی', '.json'],
-      ['all', 'تمام ۶۴ لایه انگشتان', '.glb'],
-      ['catalog', 'فهرست حرکت‌ها', '.json']
+      ['clip', english ? 'Finger animation' : 'لایه انگشتان', '.glb'],
+      ['keys', english ? 'Local rotations and timing' : 'چرخش‌های محلی و زمان‌بندی', '.json'],
+      ['all', english ? 'All 64 finger animations' : 'تمام ۶۴ لایه انگشتان', '.glb'],
+      ['catalog', english ? 'Motion catalog' : 'فهرست حرکت‌ها', '.json']
     ]
-    const full = [['interaction', 'تعامل کامل', '.glb'], ...layers]
-    const formats = menu(by('format'), 'قالب')
+    const full = [['interaction', english ? 'Full interaction' : 'تعامل کامل', '.glb'], ...layers]
+    const formats = menu(by('format'), english ? 'Format' : 'قالب')
     function updateقالبs() {
       const custom = by('destination').value === 'custom'
       formats.options(custom ? layers : full, custom ? 'clip' : 'interaction')
@@ -216,15 +215,17 @@ function setupImports(play, choose) {
       const staged = by('format').value === 'interaction'
       by('layerOption').hidden = guide || staged
       by('advice').textContent = staged
-        ? 'شامل حرکت ساعد، مچ و انگشتان تنظیم‌شده است.' +
+        ? (english ? 'Includes forearm, wrist, and configured finger motion.' +
+          (objects[m.id] || m.parts ? ' Objects move with the hand grip.' : '') +
+          (pairable(m) ? ' Both hands move together.' : '') : 'شامل حرکت ساعد، مچ و انگشتان تنظیم‌شده است.' +
           (objects[m.id] || m.parts ? ' اشیا همراه با گرفتن دست حرکت می‌کنند.' : '') +
-          (pairable(m) ? ' هر دو دست هم‌زمان حرکت می‌کنند.' : '')
+          (pairable(m) ? ' هر دو دست هم‌زمان حرکت می‌کنند.' : ''))
         : guide
-          ? 'هر حرکت شامل نشانگر فریم، حالت‌های شروع و پایان سازگار و ابعاد شیء است.'
+          ? (english ? 'Each motion includes frame markers, compatible start/end poses, and object dimensions.' : 'هر حرکت شامل نشانگر فریم، حالت‌های شروع و پایان سازگار و ابعاد شیء است.')
           : (by('wristOption').checked
-              ? '۱۶ کانال چرخش شامل حرکت مچ هستند.'
-              : '۱۵ کانال انگشت، حرکت فعلی بازو و مچ را حفظ می‌کنند.') +
-            (custom ? ' فایل GLB مدل اسکلت‌بندی‌شده و مسیرهای حرکت دست انتخاب‌شده را دارد.' : '')
+              ? (english ? '16 rotation channels include wrist motion.' : '۱۶ کانال چرخش شامل حرکت مچ هستند.')
+              : (english ? '15 finger channels; current arm and wrist pose are preserved.' : '۱۵ کانال انگشت، حرکت فعلی بازو و مچ را حفظ می‌کنند.')) +
+            (custom ? (english ? ' The GLB contains the rigged character and selected hand motion tracks.' : ' فایل GLB مدل اسکلت‌بندی‌شده و مسیرهای حرکت دست انتخاب‌شده را دارد.') : '')
     }
     guidance()
     for (const id of ['format', 'destination', 'wristOption']) on(id, 'change', guidance)
@@ -234,7 +235,7 @@ function setupImports(play, choose) {
         wrist = by('wristOption').checked,
         custom = by('destination').value === 'custom'
       button.disabled = true
-      button.textContent = 'در حال آماده‌سازی…'
+      button.textContent = english ? 'Preparing…' : 'در حال آماده‌سازی…'
       try {
         await nextTick()
         if (mode === 'interaction')
@@ -261,7 +262,7 @@ function setupImports(play, choose) {
         by('failed').textContent = e.message
       } finally {
         button.disabled = false
-        button.innerHTML = icon('save') + 'دانلود'
+        button.innerHTML = icon('save') + (english ? 'Download' : 'دانلود')
       }
     })
   })

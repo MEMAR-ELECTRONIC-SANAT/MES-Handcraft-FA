@@ -537,7 +537,6 @@ export async function boot(bytes) {
       tell(e.message)
     }
   })
-  click('language', () => location.href = languageUrl(english ? 'fa' : 'en'))
   if (english) {
     document.documentElement.lang = 'en'
     document.documentElement.dir = 'ltr'

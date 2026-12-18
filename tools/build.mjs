@@ -54,21 +54,43 @@ ${fs.readFileSync('NOTICE', 'utf8')}</template>
 <script>${out.code.replace(/<\/script/gi, '<\\/script')}</script>
 <script>
 (async()=>{
+  const message=document.getElementById('message')
+  const show=(text)=>{message.hidden=false;message.textContent=text}
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),90000)
   try {
-    const message=document.getElementById('message')
-    message.hidden=false
-    message.textContent='در حال دریافت مدل سه‌بعدی دست‌ها…'
-    const response=await fetch('./hands.glb',{cache:'force-cache'})
-    if(!response.ok) throw new Error('دریافت مدل سه‌بعدی ناموفق بود: '+response.status)
-    const bytes=new Uint8Array(await response.arrayBuffer())
-    await Handcraft.boot(bytes)
+    show('در حال دریافت مدل سه‌بعدی دست‌ها… ۰٪')
+    const url=new URL('./hands.glb',document.baseURI)
+    const response=await fetch(url,{cache:'no-cache',signal:controller.signal})
+    if(!response.ok) throw new Error('دریافت مدل سه‌بعدی ناموفق بود (HTTP '+response.status+'). نشانی: '+url.href)
+    const total=Number(response.headers.get('content-length'))||0
+    let received=0
+    const chunks=[]
+    if(response.body&&response.body.getReader){
+      const reader=response.body.getReader()
+      while(true){
+        const {done,value}=await reader.read()
+        if(done)break
+        chunks.push(value);received+=value.length
+        show('در حال دریافت مدل سه‌بعدی دست‌ها… '+(total?Math.min(99,Math.floor(received*100/total)):'')+'٪')
+      }
+      const bytes=new Uint8Array(received)
+      let offset=0
+      for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
+      show('مدل دریافت شد؛ در حال راه‌اندازی صحنه سه‌بعدی…')
+      await Handcraft.boot(bytes)
+    }else{
+      const bytes=new Uint8Array(await response.arrayBuffer())
+      show('مدل دریافت شد؛ در حال راه‌اندازی صحنه سه‌بعدی…')
+      await Handcraft.boot(bytes)
+    }
     message.hidden=true
   } catch(e) {
-    console.error(e)
-    const m=document.getElementById('message')
-    m.hidden=false
-    m.textContent='برای نمایش پیش‌نمایش سه‌بعدی، مرورگری با پشتیبانی فعال WebGL 2 لازم است. '+e.message
-  }
+    console.error('Handcraft startup failed:',e)
+    show(e.name==='AbortError'
+      ? 'دریافت مدل سه‌بعدی بیش از ۹۰ ثانیه طول کشید. اتصال اینترنت را بررسی و صفحه را با Ctrl+F5 تازه‌سازی کنید.'
+      : 'راه‌اندازی پیش‌نمایش سه‌بعدی ناموفق بود: '+e.message)
+  } finally {clearTimeout(timeout)}
 })()
 </script>
 </body>

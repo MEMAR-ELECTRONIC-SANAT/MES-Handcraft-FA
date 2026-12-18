@@ -169,7 +169,7 @@ function setupImports(play, choose) {
         choose(state.id, true)
         tell((english ? 'Loaded: ' : 'بارگذاری شد: ') + result.title)
       } catch (e) {
-        warning.textContent = e.message
+        warning.textContent = english && e.message.includes('سطح دستِ دارای وزن استخوان‌بندی') ? 'No skinned hand surface was found. Choose a rigged GLB file that includes a hand mesh.' : e.message
       } finally {
         submit.disabled = false
         submit.textContent = english ? 'Set up rig' : 'تنظیم ریگ'
@@ -259,7 +259,7 @@ function setupImports(play, choose) {
         }
         win.close()
       } catch (e) {
-        by('failed').textContent = e.message
+        by('failed').textContent = english && e.message.includes('سطح دستِ دارای وزن استخوان‌بندی') ? 'No skinned hand surface was found. Choose a rigged GLB file that includes a hand mesh.' : e.message
       } finally {
         button.disabled = false
         button.innerHTML = icon('save') + (english ? 'Download' : 'دانلود')
@@ -453,7 +453,7 @@ export async function boot(bytes) {
       '<label class="field">' + (english ? 'Format' : 'قالب خروجی') + '<select id="animationFormat"><option value="webm">WebM · video</option><option value="gif">GIF · animated image</option></select></label>' +
       '<label class="field" id="fpsField">' + (english ? 'Frame rate' : 'نرخ فریم') + '<select id="animationFps"><option value="15">15 FPS</option><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label>' +
       '<label class="field" id="widthField">' + (english ? 'Video width' : 'عرض ویدئو') + '<select id="animationWidth"><option value="480">480 px</option><option value="720" selected>720 px</option><option value="1080">1080 px</option></select></label>' +
-      '<p id="animationHint" class="guide-note">' + (english ? 'WebM uses the selected frame rate and width. GIF uses 14 FPS, 640 px and up to 10 seconds to keep memory use reasonable.' : 'در WebM نرخ فریم و عرض دلخواه انتخاب می‌شود. GIF با ۱۴ فریم بر ثانیه، عرض ۶۴۰ پیکسل و حداکثر ۱۰ ثانیه ساخته می‌شود تا مصرف حافظه کنترل شود.') + '</p>' +
+      '<p id="animationHint" class="guide-note">' + (english ? 'WebM uses the selected frame rate and width. GIF uses 14 FPS, 640 px and up to 10 seconds. You can optionally add a motion-details overlay.' : 'در WebM نرخ فریم و عرض دلخواه انتخاب می‌شود. GIF با ۱۴ فریم بر ثانیه، عرض ۶۴۰ پیکسل و حداکثر ۱۰ ثانیه ساخته می‌شود. افزودن نوشته‌های مشخصات حرکت اختیاری است.') + '</p>' +
       '<label class="field" id="gifOverlayField" hidden><input type="checkbox" id="gifOverlayOption">' + (english ? 'Add motion details overlay to GIF' : 'افزودن نوشته‌های مشخصات حرکت به GIF') + '</label>' + '<p class="error" id="animationError" role="alert"></p><div class="submit"><button id="startAnimation" class="accent">' + icon('video') + (english ? 'Start recording' : 'شروع ضبط') + '</button></div>')
     on('animationFormat', 'change', () => {
       const gif = by('animationFormat').value === 'gif'
@@ -751,6 +751,7 @@ export async function boot(bytes) {
     by('language').setAttribute('aria-label', english ? 'Switch to Persian' : 'تغییر زبان به انگلیسی')
     by('close').title = english ? 'Close' : 'بستن'
     by('close').setAttribute('aria-label', english ? 'Close' : 'بستن')
+    by('close').title = english ? 'Close dialog' : 'بستن پنجره'
     by('count').setAttribute('aria-label', english ? 'Motion count' : 'تعداد حرکت‌ها')
     by('adjust').setAttribute('aria-label', english ? 'Camera controls' : 'تنظیمات دوربین')
     by('timebar').setAttribute('aria-label', english ? 'Animation timeline' : 'خط زمان انیمیشن')

@@ -62,19 +62,79 @@ document
   .forEach((b) => b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon)))
 const on = (el, what, fn) => (typeof el === 'string' ? by(el) : el).addEventListener(what, fn)
 const click = (id, fn) => on(id, 'click', fn)
-// Language changes are applied in-place; the 3D scene is never reloaded.
-click('language', () => {
-  english = !english
+// One synchronous language entry point updates the shell immediately and the app after boot.
+function applyShellLanguage() {
+  const en = english
+  document.documentElement.lang = en ? 'en' : 'fa'
+  document.documentElement.dir = en ? 'ltr' : 'rtl'
+  const text = (selector, value) => { const el = document.querySelector(selector); if (el) el.textContent = value }
+  const attr = (selector, name, value) => { const el = document.querySelector(selector); if (el) el.setAttribute(name, value) }
+  text('.skip', en ? 'Skip to animation preview' : 'رفتن به پیش‌نمایش انیمیشن')
+  text('#summary', en ? '64 motions' : '۶۴ حرکت')
+  text('.repository span', en ? 'GitHub' : 'گیت‌هاب')
+  text('#language span', en ? 'فارسی' : 'English')
+  text('#help span', en ? 'Help' : 'کمک')
+  text('#about span', en ? 'About' : 'درباره ما')
+  text('#fit span', en ? 'Rig' : 'تنظیم ریگ')
+  text('#export span', en ? 'Export' : 'خروجی کلیپ')
+  text('#animation span', en ? 'Animation' : 'انیمیشن')
+  text('#library .drawer strong', en ? 'Motion library' : 'کتابخانه حرکت‌ها')
+  text('#left', en ? 'Left' : 'چپ')
+  text('#right', en ? 'Right' : 'راست')
+  text('#pair', en ? 'Both' : 'هر دو')
+  text('#showProp', en ? 'Object' : 'شیء')
+  text('#showWrist', en ? 'Wrist motion' : 'حرکت مچ')
+  text('#custom', en ? 'My rig' : 'ریگ من')
+  text('#camera', en ? 'Camera' : 'دوربین')
+  text('#palm', en ? 'Palm' : 'کف دست')
+  text('#back', en ? 'Back of hand' : 'پشت دست')
+  text('#profile', en ? 'Side view' : 'نمای جانبی')
+  text('#finish', en ? 'Done' : 'تمام')
+  text('#search', '')
+  const search = by('search')
+  if (search) { search.placeholder = en ? 'Search motions' : 'جست‌وجوی حرکت‌ها'; search.setAttribute('aria-label', search.placeholder) }
+  const titles = en
+    ? { browse:'Browse motions',dismiss:'Close motion library',reset:'Reset view',full:'Fullscreen',play:'Play or pause',prev:'Previous frame',next:'Next frame',repeat:'Loop playback',stage:'3D hand animation',category:'Filter by category',time:'Animation frame',camera:'Camera controls',adjust:'Camera controls',markers:'Motion event markers',mode:'Hand selection',speeds:'Playback speed',timebar:'Animation timeline',help:'Help and user guide',about:'About MES',fit:'Set up a character rig',export:'Export motion data',animation:'Export animation',language:'Switch to Persian',close:'Close dialog'}
+    : { browse:'مرور حرکت‌ها',dismiss:'بستن کتابخانه حرکت‌ها',reset:'بازنشانی نما',full:'تمام‌صفحه',play:'پخش یا مکث',prev:'فریم قبلی',next:'فریم بعدی',repeat:'تکرار خودکار',stage:'نمای سه‌بعدی دست',category:'فیلتر بر اساس دسته',time:'فریم انیمیشن',camera:'تنظیمات دوربین',adjust:'تنظیمات دوربین',markers:'نقاط رویداد حرکت',mode:'انتخاب دست',speeds:'سرعت پخش',timebar:'خط زمان انیمیشن',help:'راهنمای برنامه',about:'درباره معمار الکترونیک صنعت',fit:'تنظیم ریگ کاراکتر',export:'خروجی داده‌های حرکت',animation:'خروجی انیمیشن',language:'تغییر زبان به انگلیسی',close:'بستن پنجره'}
+  for (const [id,value] of Object.entries(titles)) {
+    const el = by(id)
+    if (!el) continue
+    if (['browse','dismiss','reset','full','play','prev','next','repeat'].includes(id)) { el.title=value; el.setAttribute('aria-label',value) }
+    else if (['category','time','adjust','markers','mode','speeds','timebar','help','about','fit','export','animation','language','close','stage'].includes(id)) {
+      el.setAttribute('aria-label',value)
+      if (['help','about','fit','export','animation'].includes(id)) el.title=value
+    }
+  }
+  attr('.repository','aria-label',en ? 'MES-Handcraft-FA repository on GitHub' : 'مخزن MES-Handcraft-FA در گیت‌هاب')
+  attr('.repository','title',en ? 'MES-Handcraft-FA repository on GitHub' : 'مخزن MES-Handcraft-FA در گیت‌هاب')
+  attr('.mes-tools','aria-label',en ? 'MES tools' : 'ابزارهای MES')
+  attr('.brand img','alt',en ? 'Memar Electronic Sanat logo' : 'لوگوی معمار الکترونیک صنعت')
+  attr('#count','aria-label',en ? 'Motion count' : 'تعداد حرکت‌ها')
+  attr('#dialog','lang',en ? 'en' : 'fa')
+  attr('#content','dir',en ? 'ltr' : 'rtl')
+  const keys = by('keys')
+  if (keys) keys.textContent = en
+    ? 'Use controls to rotate, pan, or zoom. Arrow keys rotate, Shift+arrows pan, plus/minus zoom, and R resets the view.'
+    : 'برای چرخاندن، جابه‌جایی یا بزرگ‌نمایی دوربین از کنترل‌ها استفاده کنید. کلیدهای جهت‌نما برای چرخش، Shift و جهت‌نما برای جابه‌جایی، مثبت و منفی برای بزرگ‌نمایی و R برای بازنشانی است.'
+  const moves = en ? ['Rotate','Pan','Zoom'] : ['چرخش','جابه‌جایی','بزرگ‌نمایی']
+  ;[...by('move').children].forEach((row,i) => { if(row.firstElementChild) row.firstElementChild.textContent = moves[i] || '' })
+  document.querySelectorAll('.speeds [data-rate]').forEach(el => {
+    const n=Number(el.dataset.rate)
+    el.textContent=(en ? String(n) : ({0.25:'۰٫۲۵',0.5:'۰٫۵',1:'۱'}[n] || String(n)))+'×'
+  })
+}
+function setLanguage(next) {
+  if (english === next) return
+  english = next
   try { localStorage.setItem('mes-handcraft-language', english ? 'en' : 'fa') } catch {}
   const url = new URL(location.href)
   url.searchParams.set('lang', english ? 'en' : 'fa')
   history.replaceState(null, '', url.pathname + url.search + url.hash)
-  document.documentElement.lang = english ? 'en' : 'fa'
-  document.documentElement.dir = english ? 'ltr' : 'rtl'
-  const label = by('language')?.querySelector('span')
-  if (label) label.textContent = english ? 'فارسی' : 'English'
+  applyShellLanguage()
   applyLanguage?.()
-})
+}
+applyShellLanguage()
+click('language', () => setLanguage(!english))
 const pressed = (id, b) => by(id).setAttribute('aria-pressed', String(!!b))
 const mobile = matchMedia('(max-width:880px)')
 const narrow = matchMedia('(max-width:620px)')
@@ -388,24 +448,28 @@ export async function boot(bytes) {
     const descY = pad + titleSize + 8 + smallSize + 4
     lines.forEach((value, i) => ctx.fillText(value, x, descY + i * lineHeight, w - pad * 2))
 
-    // Show an event name only on the sampled GIF frame nearest its timeline marker.
+    // A compact, right-aligned event tag appears at the marked frame.
     const tolerance = 60 / 14 / 2
     const eventIndex = current.events.findIndex((event, index) =>
       !current.shownEvents.has(index) && Math.abs(sourceFrame - event.frame) <= tolerance
     )
-    if (eventIndex >= 0) {
-      const event = current.events[eventIndex]
-      current.shownEvents.add(eventIndex)
-      const bannerHeight = Math.max(34, smallSize + 18)
-      ctx.fillStyle = 'rgba(5, 9, 14, .88)'
-      ctx.fillRect(0, h - bannerHeight, w, bannerHeight)
-      ctx.fillStyle = '#ffffff'
-      ctx.font = '700 ' + Math.max(12, Math.round(smallSize * 1.15)) + 'px system-ui, sans-serif'
-      ctx.textAlign = 'center'
-      const eventText = en ? event.label + '  ·  Frame ' + event.frame : event.label + '  ·  فریم ' + event.frame
-      ctx.fillText(eventText, w / 2, h - bannerHeight + 9, w - pad * 2)
-    }
+    if (eventIndex < 0) { ctx.restore(); return false }
+    const event = current.events[eventIndex]
+    current.shownEvents.add(eventIndex)
+    const eventText = en ? event.label + '  ·  Frame ' + event.frame : event.label + '  ·  فریم ' + event.frame
+    const eventFont = Math.max(12, Math.round(smallSize * 1.15))
+    ctx.font = '700 ' + eventFont + 'px system-ui, sans-serif'
+    ctx.textAlign = 'right'
+    const bannerHeight = Math.max(34, smallSize + 18)
+    const bannerWidth = Math.min(w - pad * 2, Math.ceil(ctx.measureText(eventText).width + 26))
+    const bannerX = w - pad - bannerWidth
+    const bannerY = h - bannerHeight - pad
+    ctx.fillStyle = 'rgba(5, 9, 14, .9)'
+    ctx.fillRect(bannerX, bannerY, bannerWidth, bannerHeight)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillText(eventText, w - pad - 12, bannerY + 9, bannerWidth - 20)
     ctx.restore()
+    return true
   }
   function beginAnimationCapture(kind) {
     const fps = Number(by('animationFps').value)
@@ -420,7 +484,7 @@ export async function boot(bytes) {
     const current = {
       kind, width, height, context, surface, includeOverlay: kind === 'gif' && by('gifOverlayOption')?.checked === true, frame: x.frame, playing, loop, rate,
       motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity,
-      language: english ? 'en' : 'fa', title: m.label, description: m.description, events: (m.events || []).map(event => ({ frame: event.frame, label: event.label })), shownEvents: new Set(),
+      language: english ? 'en' : 'fa', title: m.label, description: m.description, events: (m.events || []).map(event => ({ frame: event.frame, label: event.label })), shownEvents: new Set(), holdFrame: null, holdFramesRemaining: 0,
       group: m.parts ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی') : faGroup(m.group),
       handLabel: x.pair ? (english ? 'Both hands' : 'هر دو دست') : x.hand === 'l' ? (english ? 'Left hand' : 'دست چپ') : (english ? 'Right hand' : 'دست راست'),
       camera: { look: { ...look }, pan: pan.clone(), zoom }
@@ -717,96 +781,71 @@ export async function boot(bytes) {
       tell(e.message)
     }
   })
+  let activeInfoDialog = null
+  const sequenceEntry = play.sequence
+  const sequenceEventEnglish = (sequenceEntry.events || []).map(event => restoreText(event.label))
   applyLanguage = () => {
-    document.documentElement.lang = english ? 'en' : 'fa'
-    document.documentElement.dir = english ? 'ltr' : 'rtl'
+    const openDialog = win.open
+    const openInfo = activeInfoDialog
+    applyShellLanguage()
     if (english) restoreCatalog(clips)
     else localizeCatalog(clips)
-    // Some player entries are shallow copies when they carry interaction data.
-    // Synchronize their language-dependent fields after changing the source catalog.
+
+    // Keep player-side shallow copies synchronized with the canonical catalog.
     for (const take of clips.takes) {
       const entry = play.lookup.get(take.id)
       if (entry && entry !== take) {
         entry.label = take.label
         entry.description = take.description
         entry.group = take.group
+        entry.groupFa = take.groupFa
         entry.events = take.events
         entry.parts = take.parts
       }
     }
-    const sequenceEntry = play.sequence
+
     sequenceEntry.label = english ? 'Catch and recover' : 'گرفتن گیره و بازیابی'
     sequenceEntry.description = english
       ? 'This sequence consists of five motions. Start at frame ' + (sequenceEntry.hostSyncFrame - sequenceEntry.localSyncFrame) + ' in a 60 FPS video so the hand reaches frame ' + sequenceEntry.hostSyncFrame + '.'
       : 'این توالی از پنج حرکت تشکیل شده است. حرکت را از فریم ' + (sequenceEntry.hostSyncFrame - sequenceEntry.localSyncFrame) + ' در ویدیوی ۶۰ فریم بر ثانیه آغاز کنید تا دست در فریم ' + sequenceEntry.hostSyncFrame + '.'
-    for (const event of sequenceEntry.events || []) event.label = english ? restoreText(event.label) : localizeText(event.label)
-    const labels = english
-      ? { browse:'Browse motions', library:'Motion library', dismiss:'Close motion library', search:'Search motions', category:'All categories', left:'Left', right:'Right', pair:'Both', showProp:'Object', showWrist:'Wrist motion', custom:'My rig', camera:'Camera', reset:'Reset view', full:'Fullscreen', palm:'Palm', back:'Back of hand', profile:'Side view', finish:'Done', time:'Animation frame', play:'Play or pause', prev:'Previous frame', next:'Next frame', repeat:'Loop playback', events:'Motion events', stage:'3D hand animation' }
-      : { browse:'مرور حرکت‌ها', library:'کتابخانه حرکت‌ها', dismiss:'بستن کتابخانه حرکت‌ها', search:'جست‌وجوی حرکت‌ها', category:'همه دسته‌ها', left:'چپ', right:'راست', pair:'هر دو', showProp:'شیء', showWrist:'حرکت مچ', custom:'ریگ من', camera:'دوربین', reset:'بازنشانی نما', full:'تمام‌صفحه', palm:'کف دست', back:'پشت دست', profile:'نمای جانبی', finish:'تمام', time:'فریم انیمیشن', play:'پخش یا مکث', prev:'فریم قبلی', next:'فریم بعدی', repeat:'تکرار خودکار', events:'رویدادهای حرکت', stage:'نمای سه‌بعدی دست' }
-    for (const [id,label] of Object.entries(labels)) {
-      const el = by(id)
-      if (!el) continue
-      if (['search','time'].includes(id)) el.setAttribute('aria-label',label)
-      else if (['browse','dismiss','reset','full','play','prev','next','repeat','stage'].includes(id)) { el.setAttribute('aria-label',label); el.title=label }
-      else if (['library','player'].includes(id)) el.setAttribute('aria-label',label)
-      else if (['category','events'].includes(id)) el.setAttribute('aria-label',label)
-      else if (['showProp','showWrist','custom','left','right','pair','camera','palm','back','profile','finish'].includes(id)) el.textContent=label
+    for (const [i,event] of (sequenceEntry.events || []).entries()) {
+      const original = sequenceEventEnglish[i] ?? restoreText(event.label)
+      event.label = english ? original : localizeText(original)
     }
-    by('summary').textContent = english ? '64 motions' : '۶۴ حرکت'
-    by('search').placeholder = english ? 'Search motions' : 'جست‌وجوی حرکت‌ها'
-    document.querySelector('.repository span').textContent = english ? 'GitHub' : 'گیت‌هاب'
-    by('language').querySelector('span').textContent = english ? 'فارسی' : 'English'
-    by('language').title = english ? 'Switch to Persian' : 'تغییر زبان به انگلیسی'
-    by('language').setAttribute('aria-label', english ? 'Switch to Persian' : 'تغییر زبان به انگلیسی')
-    by('close').title = english ? 'Close' : 'بستن'
-    by('close').setAttribute('aria-label', english ? 'Close' : 'بستن')
-    by('close').title = english ? 'Close dialog' : 'بستن پنجره'
-    by('count').setAttribute('aria-label', english ? 'Motion count' : 'تعداد حرکت‌ها')
-    by('adjust').setAttribute('aria-label', english ? 'Camera controls' : 'تنظیمات دوربین')
-    by('timebar').setAttribute('aria-label', english ? 'Animation timeline' : 'خط زمان انیمیشن')
-    by('dialog').setAttribute('lang', english ? 'en' : 'fa')
-    by('content').setAttribute('dir', english ? 'ltr' : 'rtl')
-    by('help').querySelector('span').textContent = english ? 'Help' : 'کمک'
-    by('about').querySelector('span').textContent = english ? 'About' : 'درباره ما'
-    by('help').setAttribute('aria-label', english ? 'Help and user guide' : 'راهنمای برنامه')
-    by('about').setAttribute('aria-label', english ? 'About MES' : 'درباره معمار الکترونیک صنعت')
-    document.querySelector('.mes-tools').setAttribute('aria-label', english ? 'MES tools' : 'ابزارهای MES')
-    document.querySelector('.repository').setAttribute('aria-label', english ? 'MES-Handcraft-FA repository on GitHub' : 'مخزن MES-Handcraft-FA در گیت‌هاب')
-    document.querySelector('.repository').title = english ? 'MES-Handcraft-FA repository on GitHub' : 'مخزن MES-Handcraft-FA در گیت‌هاب'
-    document.querySelector('.brand img').alt = english ? 'Memar Electronic Sanat logo' : 'لوگوی معمار الکترونیک صنعت'
-    by('fit').querySelector('span').textContent = english ? 'Rig' : 'تنظیم ریگ'
-    by('fit').title = english ? 'Set up a character rig' : 'تنظیم ریگ کاراکتر'
-    by('export').title = english ? 'Export motion data' : 'خروجی داده‌های حرکت'
-    by('animation').title = english ? 'Export animation' : 'خروجی انیمیشن'
-    by('export').querySelector('span').textContent = english ? 'Export' : 'خروجی کلیپ'
-    by('animation').querySelector('span').textContent = recording ? (english ? 'Stop recording' : 'پایان ضبط') : (english ? 'Animation' : 'انیمیشن')
-    by('mode').setAttribute('aria-label', english ? 'Hand selection' : 'دست')
-    by('markers').setAttribute('aria-label', english ? 'Motion event markers' : 'نقاط رویداد حرکت')
-    document.querySelector('.speeds').setAttribute('aria-label', english ? 'Playback speed' : 'سرعت پخش')
-    document.querySelector('.skip').textContent = english ? 'Skip to animation preview' : 'رفتن به پیش‌نمایش انیمیشن'
-    by('keys').textContent = english
-      ? 'Use controls to rotate, pan, or zoom. Arrow keys rotate, Shift+arrows pan, plus/minus zoom, and R resets the view.'
-      : 'برای چرخاندن، جابه‌جایی یا بزرگ‌نمایی دوربین از کنترل‌ها استفاده کنید. کلیدهای جهت‌نما برای چرخش، Shift و جهت‌نما برای جابه‌جایی، مثبت و منفی برای بزرگ‌نمایی و R برای بازنشانی است.'
-    const moveLabels = english ? ['Rotate','Pan','Zoom'] : ['چرخش','جابه‌جایی','بزرگ‌نمایی']
-    document.querySelectorAll('.speeds [data-rate]').forEach((el) => {
-      const value = Number(el.dataset.rate)
-      el.textContent = (english ? String(value) : ({0.25:'۰٫۲۵',0.5:'۰٫۵',1:'۱'}[value] || String(value))) + '×'
-    })
-    ;[...by('move').children].forEach((row,i) => { if(row.firstElementChild) row.firstElementChild.textContent = moveLabels[i] || '' })
+
     categories.setLabel(english ? 'Filter by category' : 'فیلتر بر اساس دسته', english ? 'All categories' : 'همه دسته‌ها')
     categories.options([
       ['', english ? 'All categories' : 'همه دسته‌ها', String(clips.takes.length)],
       ...order.map(section => [section, faGroup(section), String(clips.takes.filter(t => t.group === section).length)])
     ], by('category').value || '')
     jumps.setLabel(english ? 'Motion events' : 'رفتن به رویداد', english ? 'Select an event' : 'رفتن به رویداد')
+
     const scroll = results.scrollTop
     list()
     results.scrollTop = scroll
-    const savedLook = look ? { ...look } : null
-    const savedPan = pan?.clone()
-    const savedZoom = zoom
-    if (x.id && play.lookup.has(x.id)) choose(x.id, true)
-    if (savedLook) { look = savedLook; pan = savedPan; zoom = savedZoom; show() }
+
+    m = play.lookup.get(x.id) || m
+    if (m) {
+      by('family').textContent = m.parts
+        ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی')
+        : faGroup(m.group) + '  /  ' + String(clips.takes.filter(k => k.group === m.group).indexOf(m) + 1).padStart(2, '0')
+      by('title').textContent = m.label
+      by('note').textContent = m.description
+      by('time').max = m.frames - 1
+      by('source').textContent = english ? frameLabel(m.frames - 1) + ' · 60 frames per second' : frameLabel(m.frames - 1) + ' · ۶۰ فریم بر ثانیه'
+      markers()
+      controls()
+      show()
+    }
+
+    if (recording) {
+      by('animation').innerHTML = icon('video') + (english ? 'Stop recording' : 'پایان ضبط')
+    }
+    if (openDialog) {
+      if (openInfo === 'help') showHelp()
+      else if (openInfo === 'about') showAbout()
+      else win.close()
+    }
   }
   applyLanguage()
   click('help', () => {
@@ -1086,9 +1125,19 @@ export async function boot(bytes) {
     last = now
     if (dirty) draw()
     if (recording && recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 14) {
-      recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
-      if (recording.includeOverlay) paintGifOverlay(recording, x.frame)
-      recording.frames.push(recording.context.getImageData(0, 0, recording.width, recording.height).data)
+      if (recording.holdFramesRemaining > 0 && recording.holdFrame) {
+        recording.frames.push(recording.holdFrame)
+        recording.holdFramesRemaining--
+      } else {
+        recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
+        const eventShown = recording.includeOverlay && paintGifOverlay(recording, x.frame)
+        const frameData = recording.context.getImageData(0, 0, recording.width, recording.height).data
+        recording.frames.push(frameData)
+        if (eventShown) {
+          recording.holdFrame = frameData
+          recording.holdFramesRemaining = 6
+        } else recording.holdFrame = null
+      }
       recording.lastFrame = now
       if (recording.frames.length >= 140) finishAnimationCapture(english ? 'GIF reached its 10-second safety limit.' : 'ضبط GIF به محدودیت ۱۰ ثانیه رسید.')
     }

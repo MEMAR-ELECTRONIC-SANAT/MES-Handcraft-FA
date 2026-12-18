@@ -301,3 +301,5 @@ export function localizeCatalog(catalog) {
   return catalog;
 }
 export function localizeText(value) { return events[value] || value; }
+const englishEvents = Object.fromEntries(Object.entries(events).map(([key, value]) => [value, key]))
+export function restoreText(value) { return englishEvents[value] || value; }

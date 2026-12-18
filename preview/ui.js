@@ -759,6 +759,12 @@ export async function boot(bytes) {
     by('content').setAttribute('dir', english ? 'ltr' : 'rtl')
     by('help').querySelector('span').textContent = english ? 'Help' : 'کمک'
     by('about').querySelector('span').textContent = english ? 'About' : 'درباره ما'
+    by('help').setAttribute('aria-label', english ? 'Help and user guide' : 'راهنمای برنامه')
+    by('about').setAttribute('aria-label', english ? 'About MES' : 'درباره معمار الکترونیک صنعت')
+    document.querySelector('.mes-tools').setAttribute('aria-label', english ? 'MES tools' : 'ابزارهای MES')
+    document.querySelector('.repository').setAttribute('aria-label', english ? 'MES-Handcraft-FA repository on GitHub' : 'مخزن MES-Handcraft-FA در گیت‌هاب')
+    document.querySelector('.repository').title = english ? 'MES-Handcraft-FA repository on GitHub' : 'مخزن MES-Handcraft-FA در گیت‌هاب'
+    document.querySelector('.brand img').alt = english ? 'Memar Electronic Sanat logo' : 'لوگوی معمار الکترونیک صنعت'
     by('fit').querySelector('span').textContent = english ? 'Rig' : 'تنظیم ریگ'
     by('fit').title = english ? 'Set up a character rig' : 'تنظیم ریگ کاراکتر'
     by('export').title = english ? 'Export motion data' : 'خروجی داده‌های حرکت'

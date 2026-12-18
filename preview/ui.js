@@ -100,7 +100,7 @@ function applyShellLanguage() {
     const el = by(id)
     if (!el) continue
     if (['browse','dismiss','reset','full','play','prev','next','repeat'].includes(id)) { el.title=value; el.setAttribute('aria-label',value) }
-    else if (['category','time','adjust','markers','mode','speeds','timebar','help','about','fit','export','animation','language','close','stage'].includes(id)) {
+    else if (['category','time','camera','adjust','markers','mode','speeds','timebar','help','about','fit','export','animation','language','close','stage'].includes(id)) {
       el.setAttribute('aria-label',value)
       if (['help','about','fit','export','animation'].includes(id)) el.title=value
     }
@@ -133,10 +133,10 @@ function setLanguage(next) {
   const url = new URL(location.href)
   url.searchParams.set('lang', english ? 'en' : 'fa')
   history.replaceState(null, '', url.pathname + url.search + url.hash)
-  applyShellLanguage()
   clearTimeout(toastTimer)
   if (by('message')) by('message').hidden = true
-  applyLanguage?.()
+  if (applyLanguage) applyLanguage()
+  else applyShellLanguage()
 }
 applyShellLanguage()
 click('language', () => setLanguage(!english))
@@ -831,6 +831,7 @@ export async function boot(bytes) {
 
     m = play.lookup.get(x.id) || m
     if (m) {
+      by('play').setAttribute('aria-label', playing ? (english ? 'Pause' : 'مکث') : (english ? 'Play' : 'پخش'))
       by('family').textContent = m.parts
         ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی')
         : faGroup(m.group) + '  /  ' + String(clips.takes.filter(k => k.group === m.group).indexOf(m) + 1).padStart(2, '0')

@@ -1290,8 +1290,8 @@ dialog.informational {
   padding: 23px clamp(17px, 3vw, 32px) 28px;
 }
 dialog.informational #content {
-  direction: rtl;
-  text-align: right;
+  direction: inherit;
+  text-align: start;
 }
 .guide-content,
 .about-content {

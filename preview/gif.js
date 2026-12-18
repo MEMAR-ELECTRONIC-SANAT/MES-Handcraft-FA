@@ -21,7 +21,7 @@ function subBlocks(bytes) {
 }
 function lzw(indices) {
   const clear = 256, end = 257
-  let size = 9, next = 258, pendingSize = false
+  let size = 9, next = 258
   let dict = new Map()
   const out = []
   let bits = 0, count = 0
@@ -42,10 +42,11 @@ function lzw(indices) {
     if (found !== undefined) prefix = found
     else {
       emit(prefix)
-      if (pendingSize && size < 12) { size++; pendingSize = false }
       if (next < 4096) {
         dict.set(key, next++)
-        if (next === (1 << size)) pendingSize = true
+        // The encoder dictionary is one entry ahead of the decoder.
+        // Grow the code width only after crossing the threshold.
+        if (next > (1 << size) && size < 12) size++
       } else {
         emit(clear)
         dict = new Map()
@@ -56,7 +57,6 @@ function lzw(indices) {
     }
   }
   emit(prefix)
-  if (pendingSize && size < 12) size++
   emit(end)
   if (count) out.push(bits & 255)
   return new Uint8Array(out)

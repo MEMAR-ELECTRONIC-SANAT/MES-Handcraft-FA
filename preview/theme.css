@@ -1505,3 +1505,15 @@ dialog.informational .dialogHead h2{color:#d8eaff;}
 #content .field{display:block;margin:12px 0}
 #content #animationHint{line-height:1.75}
 @media(max-width:620px){#animation{font-size:12px;padding-inline:8px}}
+
+[dir="ltr"] .guide-content ul {
+  padding: 6px 0 14px 22px;
+}
+[dir="ltr"] .guide-note {
+  border-right: 0;
+  border-left: 3px solid #3199e8;
+}
+[dir="ltr"] .contact-list a {
+  direction: ltr;
+  text-align: left;
+}

@@ -16,6 +16,7 @@ const {
 await build.close()
 const read = (p) => fs.readFileSync('preview/' + p, 'utf8')
 const icon = 'data:image/svg+xml;base64,' + Buffer.from(read('art.svg')).toString('base64')
+const mesLogo = 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20210%22%3E%3Crect%20width%3D%22240%22%20height%3D%22210%22%20rx%3D%2214%22%20fill%3D%22%2307172c%22%2F%3E%3Cpath%20d%3D%22M22%2018h196v174H22z%22%20fill%3D%22none%22%20stroke%3D%22%23168be8%22%20stroke-width%3D%225%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2329b6ef%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M35%2042h32v30h28v-18h24v34h25v-20h35v24h25%22%2F%3E%3Cpath%20d%3D%22M35%20158h36v-28h29v26h34v-34h32v24h29%22%2F%3E%3Cpath%20d%3D%22M49%2042v116M95%2072v58M124%2088v34M155%2068v54M190%2092v58%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2283%22%20y%3D%2280%22%20width%3D%2272%22%20height%3D%2256%22%20rx%3D%227%22%20fill%3D%22%230b2b4d%22%20stroke%3D%22%2329b6ef%22%20stroke-width%3D%224%22%2F%3E%3Ctext%20x%3D%22120%22%20y%3D%22119%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2229%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22%2329b6ef%22%3EMES%3C%2Ftext%3E%3Ctext%20x%3D%22120%22%20y%3D%22177%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22%236ecbff%22%3EMEMAR%20ELECTRONIC%20SANAT%3C%2Ftext%3E%3C%2Fsvg%3E'
 const html = `<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -47,7 +48,7 @@ const html = `<!doctype html>
 <style>${read('theme.css')}</style>
 </head>
 <body>
-${read('body.html').replaceAll('__ICON__', icon)}
+${read('body.html').replaceAll('__ICON__', icon).replaceAll('__MES_LOGO__', mesLogo)}
 <template id="credits">${fs.readFileSync('LICENSE', 'utf8')}
 ${fs.readFileSync('NOTICE', 'utf8')}</template>
 <noscript>برای مشاهده انیمیشن‌های دست، JavaScript را در مرورگر فعال کنید.</noscript>

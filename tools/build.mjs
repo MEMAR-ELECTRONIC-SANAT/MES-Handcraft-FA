@@ -48,7 +48,7 @@ const html = `<!doctype html>
 <style>${read('theme.css')}</style>
 </head>
 <body>
-${read('body.html').replaceAll('__ICON__', icon).replaceAll('__MES_LOGO__', mesLogo)}
+${read('body.html').replaceAll('__ICON__', icon)}
 <template id="credits">${fs.readFileSync('LICENSE', 'utf8')}
 ${fs.readFileSync('NOTICE', 'utf8')}</template>
 <noscript>برای مشاهده انیمیشن‌های دست، JavaScript را در مرورگر فعال کنید.</noscript>

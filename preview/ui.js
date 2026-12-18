@@ -545,7 +545,7 @@ export async function boot(bytes) {
     for (const [id,label] of Object.entries(labels)) { const el=by(id); if(!el)continue; if(['search','time'].includes(id))el.setAttribute('aria-label',label);else if(['browse','dismiss','reset','full','play','prev','next','repeat','stage'].includes(id)){el.setAttribute('aria-label',label);el.title=label}else if(['library','player'].includes(id))el.setAttribute('aria-label',label);else el.textContent=label }
     by('summary').textContent='64 motions'
     by('search').placeholder='Search motions'
-    by('repository').querySelector('span').textContent='GitHub'
+    document.querySelector('.repository span').textContent='GitHub'
     by('language').innerHTML='<span>فارسی</span>'; by('language').title='Switch to Persian'; by('language').setAttribute('aria-label','Switch to Persian')
     by('help').querySelector('span').textContent='Help'; by('about').querySelector('span').textContent='About'
     by('fit').querySelector('span').textContent='Rig'; by('export').querySelector('span').textContent='Export'

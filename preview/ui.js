@@ -7,6 +7,7 @@ import { newPlayer } from './player.js'
 import { keyframes, view } from './views.js'
 import cards from './stills.json'
 import { localizeCatalog, restoreCatalog } from './fa.js'
+import { encodeGIF } from './gif.js'
 import clips from '../library/catalog.json'
 import objects from '../library/objects.json'
 import { unpack, motions } from '../retarget/glb.js'
@@ -33,6 +34,7 @@ const icons = {
   next: 'M5 5l10 7-10 7zM19 5v14',
   prev: 'M19 5L9 12l10 7zM5 5v14',
   save: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  video: 'M15 10l5-3v10l-5-3M4 6h11v12H4z',
   rig: 'M12 4 4 9v9l8 4 8-4V9zM4 9l8 4 8-4m-8 4v9M12 4v-2M4 18l-2 1m18-1 2 1',
   search: 'M17 10.5a6.75 6.75 0 1 1-13.5 0A6.75 6.75 0 1 1 17 10.5zM15.5 15.5 21 21',
   reset: 'M4 10a8 8 0 1 1 .9 6M4 4v6h6',
@@ -311,6 +313,7 @@ export async function boot(bytes) {
   click('dismiss', () => drawer(false))
   click('scrim', () => drawer(false))
   mobile.addEventListener('change', () => drawer(false))
+  let recording = null
   function run(b) {
     playing = b
     last = 0
@@ -318,6 +321,98 @@ export async function boot(bytes) {
     by('play').setAttribute('aria-label', playing ? (english ? 'Pause' : 'مکث') : (english ? 'Play' : 'پخش'))
     show()
   }
+  function finishAnimationCapture(reason = '') {
+    const current = recording
+    if (!current) return
+    recording = null
+    if (current.kind === 'webm') {
+      if (current.recorder.state !== 'inactive') current.recorder.stop()
+      current.stream.getTracks().forEach((track) => track.stop())
+    } else {
+      tell(english ? 'Encoding GIF…' : 'در حال ساخت فایل GIF…', true)
+      setTimeout(() => {
+        try {
+          if (current.frames.length < 2) throw new Error(english ? 'Not enough frames were captured.' : 'فریم کافی برای ساخت GIF ثبت نشد.')
+          const bytes = encodeGIF(current.frames, current.width, current.height, 10)
+          const name = 'MES_Handcraft_' + current.motion + '_' + current.hand + '.gif'
+          download(name, bytes, 'image/gif')
+          tell((english ? 'GIF saved · ' : 'فایل GIF ذخیره شد · ') + current.frames.length + (english ? ' frames' : ' فریم'))
+        } catch (e) {
+          tell((english ? 'GIF export failed: ' : 'ساخت GIF ناموفق بود: ') + e.message)
+        }
+      }, 30)
+    }
+    x.frame = current.frame
+    by('time').value = x.frame
+    loop = current.loop
+    speeds(current.rate)
+    pressed('repeat', loop)
+    run(current.playing)
+    by('animation').innerHTML = icon('video') + (english ? 'Animation' : 'انیمیشن')
+    if (reason) tell(reason)
+  }
+  function beginAnimationCapture(kind) {
+    const fps = Number(by('animationFps').value)
+    const targetWidth = kind === 'gif' ? 480 : Number(by('animationWidth').value)
+    const width = Math.max(2, Math.min(canvas.width, targetWidth))
+    const height = Math.max(2, Math.round(width * canvas.height / canvas.width))
+    const surface = document.createElement('canvas')
+    surface.width = width
+    surface.height = height
+    const context = surface.getContext('2d', { alpha: false, willReadFrequently: kind === 'gif' })
+    if (!context) throw new Error(english ? 'Could not create the recording surface.' : 'ساخت سطح ضبط امکان‌پذیر نیست.')
+    const current = {
+      kind, width, height, context, surface, frame: x.frame, playing, loop, rate,
+      motion: m.id, hand: x.pair ? 'both' : state.hand, frames: [], lastFrame: -Infinity
+    }
+    if (kind === 'webm') {
+      if (!surface.captureStream || !window.MediaRecorder) throw new Error(english ? 'WebM recording is not supported by this browser.' : 'ضبط WebM در این مرورگر پشتیبانی نمی‌شود.')
+      const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((type) => MediaRecorder.isTypeSupported(type))
+      if (!mime) throw new Error(english ? 'No supported WebM encoder was found.' : 'رمزگذار WebM سازگار پیدا نشد.')
+      current.stream = surface.captureStream(fps)
+      current.chunks = []
+      current.recorder = new MediaRecorder(current.stream, { mimeType: mime, videoBitsPerSecond: width >= 1000 ? 6000000 : 3500000 })
+      current.recorder.ondataavailable = (event) => { if (event.data.size) current.chunks.push(event.data) }
+      current.recorder.onerror = () => tell(english ? 'WebM recording failed.' : 'ضبط WebM ناموفق بود.')
+      current.recorder.onstop = () => {
+        if (!current.chunks.length) return
+        const blob = new Blob(current.chunks, { type: current.recorder.mimeType || 'video/webm' })
+        download('MES_Handcraft_' + current.motion + '_' + current.hand + '.webm', blob, 'video/webm')
+        tell(english ? 'WebM video saved.' : 'ویدئوی WebM ذخیره شد.')
+      }
+      current.recorder.start(250)
+    }
+    recording = current
+    win.close()
+    loop = false
+    speeds(1)
+    seek(0, false)
+    run(true)
+    by('animation').innerHTML = icon('video') + (english ? 'Stop recording' : 'پایان ضبط')
+    tell(english ? 'Recording one complete motion. Select Stop recording to finish early.' : 'ضبط یک دور کامل حرکت آغاز شد؛ برای پایان زودتر، دکمه «پایان ضبط» را بزنید.', true)
+  }
+  click('animation', () => {
+    if (recording) {
+      finishAnimationCapture()
+      return
+    }
+    modal(english ? 'Export animation' : 'خروجی انیمیشن',
+      '<p>' + (english ? 'Record the selected 3D motion for one complete cycle. The current hand mode and camera view are preserved.' : 'از حرکت سه‌بعدی انتخاب‌شده یک دور کامل ضبط می‌شود. حالت دست و زاویه دوربین فعلی حفظ خواهد شد.') + '</p>' +
+      '<label class="field">' + (english ? 'Format' : 'قالب خروجی') + '<select id="animationFormat"><option value="webm">WebM · video</option><option value="gif">GIF · animated image</option></select></label>' +
+      '<label class="field" id="fpsField">' + (english ? 'Frame rate' : 'نرخ فریم') + '<select id="animationFps"><option value="15">15 FPS</option><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label>' +
+      '<label class="field" id="widthField">' + (english ? 'Video width' : 'عرض ویدئو') + '<select id="animationWidth"><option value="480">480 px</option><option value="720" selected>720 px</option><option value="1080">1080 px</option></select></label>' +
+      '<p id="animationHint" class="guide-note">' + (english ? 'WebM uses the selected frame rate and width. GIF is limited to 10 FPS, 480 px and 12 seconds to keep memory use reasonable.' : 'در WebM نرخ فریم و عرض دلخواه انتخاب می‌شود. GIF با ۱۰ فریم بر ثانیه، عرض ۴۸۰ پیکسل و حداکثر ۱۲ ثانیه ساخته می‌شود تا مصرف حافظه کنترل شود.') + '</p>' +
+      '<p class="error" id="animationError" role="alert"></p><div class="submit"><button id="startAnimation" class="accent">' + icon('video') + (english ? 'Start recording' : 'شروع ضبط') + '</button></div>')
+    on('animationFormat', 'change', () => {
+      const gif = by('animationFormat').value === 'gif'
+      by('fpsField').hidden = gif
+      by('widthField').hidden = gif
+    })
+    click('startAnimation', () => {
+      try { beginAnimationCapture(by('animationFormat').value) }
+      catch (e) { by('animationError').textContent = e.message }
+    })
+  })
   function speeds(r) {
     rate = r
     document
@@ -875,11 +970,20 @@ export async function boot(bytes) {
         else {
           x.frame = m.frames - 1
           run(false)
+          if (recording) finishAnimationCapture()
         }
       }
     }
     last = now
     if (dirty) draw()
+    if (recording) {
+      recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
+      if (recording.kind === 'gif' && now - recording.lastFrame >= 100) {
+        recording.frames.push(recording.context.getImageData(0, 0, recording.width, recording.height).data)
+        recording.lastFrame = now
+        if (recording.frames.length >= 120) finishAnimationCapture(english ? 'GIF reached its 12-second safety limit.' : 'ضبط GIF به محدودیت ۱۲ ثانیه رسید.')
+      }
+    }
     requestAnimationFrame(tick)
   }
   speeds(1)
@@ -893,5 +997,6 @@ export async function boot(bytes) {
   requestAnimationFrame(tick)
   by('fit').disabled = false
   by('export').disabled = false
+  by('animation').disabled = false
   document.body.dataset.ready = 'true'
 }

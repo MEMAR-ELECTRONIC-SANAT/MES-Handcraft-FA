@@ -1489,3 +1489,11 @@ dialog.informational .dialogHead h2{color:#d8eaff;}
 .guide-category b{display:block;color:#9bd2ff;margin-bottom:3px;}
 .guide-category span{display:block;color:#d0dbe6;font-size:13px;line-height:1.75;}
 @media(max-width:520px){.mes-dialog-brand{gap:9px;padding:9px}.mes-dialog-brand img{width:66px}.mes-dialog-brand .mes-brand-en{font-size:10px}}
+
+.mes-dialog-brand{display:flex;align-items:center;gap:15px;padding:12px 14px;margin:0 0 17px;border:1px solid #35516e;border-radius:10px;background:linear-gradient(130deg,#14263a,#1b3047);}
+.mes-dialog-brand img{width:clamp(72px,15vw,116px);height:auto;max-height:105px;object-fit:contain;flex:none;}
+.mes-dialog-brand .mes-brand-fa{color:#eaf4ff;font-size:clamp(17px,2.7vw,23px);font-weight:750;}
+.mes-dialog-brand .mes-brand-en{color:#83c6ff;direction:ltr;text-align:right;font-size:12px;font-weight:700;letter-spacing:.045em;}
+.mes-dialog-brand .mes-brand-slogan{color:#b6d7f3;font-size:13px;line-height:1.75;margin-top:5px;}
+[dir="ltr"] .mes-dialog-brand .mes-brand-en{text-align:left;}
+@media(max-width:520px){.mes-dialog-brand{gap:9px;padding:9px}.mes-dialog-brand img{width:66px}.mes-dialog-brand .mes-brand-en{font-size:10px}}

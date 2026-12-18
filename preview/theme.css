@@ -1428,3 +1428,43 @@ header .language-link:focus-visible {
     font-size: 11px;
   }
 }
+
+/* Distinct MES utility group in the header */
+header .mes-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border: 1px solid #53677d;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #202c3b, #18212c);
+  box-shadow: inset 0 1px #ffffff0b, 0 2px 8px #0003;
+  flex: none;
+}
+header .mes-tools .header-info {
+  border: 1px solid #53677d;
+  border-radius: 6px;
+  background: #2a394b;
+  color: #dce8f4;
+  min-height: 34px;
+}
+header .mes-tools .header-info:hover,
+header .mes-tools .header-info:focus-visible {
+  background: #354b62;
+  border-color: #8db4d8;
+  color: #fff;
+}
+header .mes-tools #language {
+  color: #a9d8ff;
+  background: #263f56;
+  border-color: #668cae;
+  font-weight: 750;
+}
+@media (max-width: 880px) {
+  header .mes-tools { gap: 3px; padding: 3px; }
+  header .mes-tools .header-info { width: 34px; min-width: 34px; padding: 0; }
+}
+@media (max-width: 670px) {
+  header .mes-tools { gap: 2px; padding: 2px; border-radius: 7px; }
+  header .mes-tools .header-info { width: 31px; min-width: 31px; height: 32px; }
+}

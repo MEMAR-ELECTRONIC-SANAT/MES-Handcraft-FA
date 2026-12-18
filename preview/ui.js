@@ -351,7 +351,7 @@ export async function boot(bytes) {
     by('animation').innerHTML = icon('video') + (english ? 'Animation' : 'انیمیشن')
     if (reason) tell(reason)
   }
-  function paintGifOverlay(current, frameNumber) {
+  function paintGifOverlay(current, sourceFrame) {
     const ctx = current.context
     const w = current.width, h = current.height
     const en = current.language === 'en'
@@ -374,7 +374,7 @@ export async function boot(bytes) {
     ctx.fillText(current.group + '  ·  ' + current.handLabel, x, pad + titleSize + 5, w - pad * 2)
     ctx.fillStyle = '#d7e0e9'
     ctx.font = '400 ' + smallSize + 'px system-ui, sans-serif'
-    const words = String(current.description || '').split(/\s+/)
+    const words = String(current.description || '').split(/\\s+/)
     const lines = []
     let line = ''
     for (const word of words) {
@@ -387,15 +387,24 @@ export async function boot(bytes) {
     if (line && lines.length < 2) lines.push(line)
     const descY = pad + titleSize + 8 + smallSize + 4
     lines.forEach((value, i) => ctx.fillText(value, x, descY + i * lineHeight, w - pad * 2))
-    ctx.fillStyle = 'rgba(5, 9, 14, .82)'
-    ctx.fillRect(0, h - 30, w, 30)
-    ctx.fillStyle = '#dce8f4'
-    ctx.font = '600 ' + smallSize + 'px system-ui, sans-serif'
-    ctx.textAlign = en ? 'left' : 'right'
-    ctx.fillText(en
-      ? 'GIF  ·  ' + w + ' × ' + h + ' px  ·  14 FPS  ·  source 60 FPS  ·  frame ' + frameNumber
-      : 'GIF  ·  ' + w + ' × ' + h + ' پیکسل  ·  ۱۴ فریم/ثانیه  ·  منبع ۶۰ فریم/ثانیه  ·  فریم ' + frameNumber,
-      x, h - 22, w - pad * 2)
+
+    // Show an event name only on the sampled GIF frame nearest its timeline marker.
+    const tolerance = 60 / 14 / 2
+    const eventIndex = current.events.findIndex((event, index) =>
+      !current.shownEvents.has(index) && Math.abs(sourceFrame - event.frame) <= tolerance
+    )
+    if (eventIndex >= 0) {
+      const event = current.events[eventIndex]
+      current.shownEvents.add(eventIndex)
+      const bannerHeight = Math.max(34, smallSize + 18)
+      ctx.fillStyle = 'rgba(5, 9, 14, .88)'
+      ctx.fillRect(0, h - bannerHeight, w, bannerHeight)
+      ctx.fillStyle = '#ffffff'
+      ctx.font = '700 ' + Math.max(12, Math.round(smallSize * 1.15)) + 'px system-ui, sans-serif'
+      ctx.textAlign = 'center'
+      const eventText = en ? event.label + '  ·  Frame ' + event.frame : event.label + '  ·  فریم ' + event.frame
+      ctx.fillText(eventText, w / 2, h - bannerHeight + 9, w - pad * 2)
+    }
     ctx.restore()
   }
   function beginAnimationCapture(kind) {
@@ -411,7 +420,7 @@ export async function boot(bytes) {
     const current = {
       kind, width, height, context, surface, includeOverlay: kind === 'gif' && by('gifOverlayOption')?.checked === true, frame: x.frame, playing, loop, rate,
       motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity,
-      language: english ? 'en' : 'fa', title: m.label, description: m.description,
+      language: english ? 'en' : 'fa', title: m.label, description: m.description, events: (m.events || []).map(event => ({ frame: event.frame, label: event.label })), shownEvents: new Set(),
       group: m.parts ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی') : faGroup(m.group),
       handLabel: x.pair ? (english ? 'Both hands' : 'هر دو دست') : x.hand === 'l' ? (english ? 'Left hand' : 'دست چپ') : (english ? 'Right hand' : 'دست راست'),
       camera: { look: { ...look }, pan: pan.clone(), zoom }
@@ -1076,14 +1085,12 @@ export async function boot(bytes) {
     }
     last = now
     if (dirty) draw()
-    if (recording) {
+    if (recording && recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 14) {
       recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
-      if (recording.kind === 'gif' && recording.includeOverlay) paintGifOverlay(recording, recording.frames.length + 1)
-      if (recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 14) {
-        recording.frames.push(recording.context.getImageData(0, 0, recording.width, recording.height).data)
-        recording.lastFrame = now
-        if (recording.frames.length >= 140) finishAnimationCapture(english ? 'GIF reached its 10-second safety limit.' : 'ضبط GIF به محدودیت ۱۰ ثانیه رسید.')
-      }
+      if (recording.includeOverlay) paintGifOverlay(recording, x.frame)
+      recording.frames.push(recording.context.getImageData(0, 0, recording.width, recording.height).data)
+      recording.lastFrame = now
+      if (recording.frames.length >= 140) finishAnimationCapture(english ? 'GIF reached its 10-second safety limit.' : 'ضبط GIF به محدودیت ۱۰ ثانیه رسید.')
     }
     requestAnimationFrame(tick)
   }

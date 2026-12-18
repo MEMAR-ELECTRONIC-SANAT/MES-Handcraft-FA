@@ -17,6 +17,7 @@ let english = requestedLanguage ? requestedLanguage === 'en' : (() => {
   try { return localStorage.getItem('mes-handcraft-language') === 'en' } catch { return false }
 })()
 let applyLanguage = null
+let activeInfoDialog = null
 document.documentElement.lang = english ? 'en' : 'fa'
 document.documentElement.dir = english ? 'ltr' : 'rtl'
 const image = new Map()
@@ -159,6 +160,7 @@ function download(name, bytes, type = 'application/octet-stream') {
 const win = by('dialog'),
   content = by('content')
 function modal(label, html) {
+  activeInfoDialog = null
   by('dialogTitle').textContent = label
   const informational = label === 'راهنمای کامل برنامه و وب‌سایت' || label === 'درباره ما' || label === 'Handcraft — User Guide' || label === 'About MES'
   if (informational) {
@@ -167,7 +169,7 @@ function modal(label, html) {
   }
   content.innerHTML = html
   win.classList.toggle('informational', informational)
-  win.showModal()
+  if (!win.open) win.showModal()
 }
 click('close', () => win.close())
 on(win, 'click', (e) => {
@@ -785,7 +787,6 @@ export async function boot(bytes) {
       tell(e.message)
     }
   })
-  let activeInfoDialog = null
   const sequenceEntry = play.sequence
   const sequenceEventEnglish = (sequenceEntry.events || []).map(event => restoreText(event.label))
   applyLanguage = () => {
@@ -857,7 +858,6 @@ export async function boot(bytes) {
       else win.close()
     }
   }
-  applyLanguage()
   function showHelp() {
     if (english) { modal('Handcraft — User Guide', '<div class="guide-content" dir="ltr"><div class="mes-dialog-brand" dir="ltr"><img src="__MES_LOGO__" alt="MES logo"><div><div class="mes-brand-fa">Memar Electronic Sanat</div><div class="mes-brand-en">MEMAR ELECTRONIC SANAT (MES)</div><div class="mes-brand-slogan">Your partner in designing and building reliable circuits</div></div></div><p class="guide-lead">Handcraft is an interactive tool to explore, inspect, retarget, and export human hand animations.</p><h3>Motion library</h3><ul><li>Select a motion from the side library. Search by name or filter by category. On narrow screens, open the library with its list button.</li><li>The central 3D viewport shows the animation. Supported clips can be viewed with the left hand, right hand, or both hands.</li><li>Toggle Object to show props, Wrist Motion to show wrist animation, and My Rig after importing a custom rig.</li></ul><h3>Playback and timeline</h3><ul><li>Play/Pause starts or stops animation. Previous/Next step frame by frame.</li><li>Drag the timeline to seek. Event markers indicate key moments; select one to jump to its frame.</li><li>Playback speed: 0.25×, 0.5×, or 1×. Loop enables continuous playback. Reference rate is 60 fps.</li></ul><h3>Camera</h3><ul><li>Drag on the model to orbit; hold Shift while dragging to pan.</li><li>Use the mouse wheel or a two-finger gesture to zoom.</li><li>Palm, Back, and Side View are preset angles. Reset restores the default view; Fullscreen expands the viewport.</li></ul><h3>Rigging and export</h3><ul><li>Import a rigged GLB character to retarget hand motions. An optional JSON bone map is supported. Fit-to-finger-width and keep-rest-pose options are available. The rig needs compatible wrist and finger bones.</li><li>Select a motion and hand, then choose target skeleton and output format: full interaction GLB, finger-motion GLB, JSON rotations/timing, all motions, or catalog. Wrist motion can be included in supported formats.</li><li>Processing runs locally in your browser. Click Download to save the result.</li></ul><h3>Animated image and video export</h3><ul><li>Click Animation to record the selected motion for one complete cycle. The current hand mode and camera angle are preserved.</li><li>WebM supports 15, 24, 30, or 60 FPS and selectable output width. GIF is captured at approximately 14 FPS, 640 px wide, with a 10-second safety limit.</li><li>During recording, use Stop recording in the header to finish early. The original playback position, speed, and loop setting are restored afterward.</li></ul><h3>Keyboard shortcuts</h3><ul><li><kbd>Space</kbd> Play/Pause</li><li><kbd>←</kbd>/<kbd>→</kbd> Previous/Next frame</li><li><kbd>Home</kbd> First frame; <kbd>End</kbd> Last frame</li><li>In the viewport: arrows orbit, Shift+arrows pan, <kbd>+</kbd>/<kbd>-</kbd> zoom, <kbd>R</kbd> reset.</li></ul><h3>Website</h3><p>This is the MES-hosted bilingual adaptation of the open-source Handcraft project. Use a recent Firefox, Chrome, or Edge with WebGL 2 enabled. Initial model loading may take a little time; the browser can cache the model.</p><p class="guide-note">This community fork does not imply official affiliation or endorsement by the original developer. See the GitHub link in the header for source and changes.</p></div>'); return }
 

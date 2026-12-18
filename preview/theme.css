@@ -1497,3 +1497,11 @@ dialog.informational .dialogHead h2{color:#d8eaff;}
 .mes-dialog-brand .mes-brand-slogan{color:#b6d7f3;font-size:13px;line-height:1.75;margin-top:5px;}
 [dir="ltr"] .mes-dialog-brand .mes-brand-en{text-align:left;}
 @media(max-width:520px){.mes-dialog-brand{gap:9px;padding:9px}.mes-dialog-brand img{width:66px}.mes-dialog-brand .mes-brand-en{font-size:10px}}
+
+#animation{white-space:nowrap}
+#animation:disabled{opacity:.55}
+#animation[aria-pressed="true"]{background:#a33b43;border-color:#d45a62}
+#content .field select{display:block;width:100%;margin-top:6px;min-height:38px;padding:7px 10px;border:1px solid var(--line,#46515e);border-radius:7px;background:#202832;color:inherit;font:inherit}
+#content .field{display:block;margin:12px 0}
+#content #animationHint{line-height:1.75}
+@media(max-width:620px){#animation{font-size:12px;padding-inline:8px}}

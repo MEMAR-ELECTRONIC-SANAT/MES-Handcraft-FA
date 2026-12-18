@@ -332,7 +332,7 @@ export async function boot(bytes) {
       setTimeout(() => {
         try {
           if (current.frames.length < 2) throw new Error(english ? 'Not enough frames were captured.' : 'فریم کافی برای ساخت GIF ثبت نشد.')
-          const bytes = encodeGIF(current.frames, current.width, current.height, 8)
+          const bytes = encodeGIF(current.frames, current.width, current.height, 7)
           const name = 'MES_Handcraft_' + current.motion + '_' + current.hand + '.gif'
           download(name, bytes, 'image/gif')
           tell((english ? 'GIF saved · ' : 'فایل GIF ذخیره شد · ') + current.frames.length + (english ? ' frames' : ' فریم'))
@@ -352,7 +352,7 @@ export async function boot(bytes) {
   }
   function beginAnimationCapture(kind) {
     const fps = Number(by('animationFps').value)
-    const targetWidth = kind === 'gif' ? 560 : Number(by('animationWidth').value)
+    const targetWidth = kind === 'gif' ? 640 : Number(by('animationWidth').value)
     const width = Math.max(2, Math.min(canvas.width, targetWidth))
     const height = Math.max(2, Math.round(width * canvas.height / canvas.width))
     const surface = document.createElement('canvas')
@@ -401,7 +401,7 @@ export async function boot(bytes) {
       '<label class="field">' + (english ? 'Format' : 'قالب خروجی') + '<select id="animationFormat"><option value="webm">WebM · video</option><option value="gif">GIF · animated image</option></select></label>' +
       '<label class="field" id="fpsField">' + (english ? 'Frame rate' : 'نرخ فریم') + '<select id="animationFps"><option value="15">15 FPS</option><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label>' +
       '<label class="field" id="widthField">' + (english ? 'Video width' : 'عرض ویدئو') + '<select id="animationWidth"><option value="480">480 px</option><option value="720" selected>720 px</option><option value="1080">1080 px</option></select></label>' +
-      '<p id="animationHint" class="guide-note">' + (english ? 'WebM uses the selected frame rate and width. GIF is limited to 10 FPS, 480 px and 12 seconds to keep memory use reasonable.' : 'در WebM نرخ فریم و عرض دلخواه انتخاب می‌شود. GIF با ۱۰ فریم بر ثانیه، عرض ۴۸۰ پیکسل و حداکثر ۱۲ ثانیه ساخته می‌شود تا مصرف حافظه کنترل شود.') + '</p>' +
+      '<p id="animationHint" class="guide-note">' + (english ? 'WebM uses the selected frame rate and width. GIF uses 14 FPS, 640 px and up to 10 seconds to keep memory use reasonable.' : 'در WebM نرخ فریم و عرض دلخواه انتخاب می‌شود. GIF با ۱۴ فریم بر ثانیه، عرض ۶۴۰ پیکسل و حداکثر ۱۰ ثانیه ساخته می‌شود تا مصرف حافظه کنترل شود.') + '</p>' +
       '<p class="error" id="animationError" role="alert"></p><div class="submit"><button id="startAnimation" class="accent">' + icon('video') + (english ? 'Start recording' : 'شروع ضبط') + '</button></div>')
     on('animationFormat', 'change', () => {
       const gif = by('animationFormat').value === 'gif'
@@ -985,10 +985,10 @@ export async function boot(bytes) {
     if (dirty) draw()
     if (recording) {
       recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
-      if (recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 12) {
+      if (recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 14) {
         recording.frames.push(recording.context.getImageData(0, 0, recording.width, recording.height).data)
         recording.lastFrame = now
-        if (recording.frames.length >= 120) finishAnimationCapture(english ? 'GIF reached its 12-second safety limit.' : 'ضبط GIF به محدودیت ۱۲ ثانیه رسید.')
+        if (recording.frames.length >= 140) finishAnimationCapture(english ? 'GIF reached its 12-second safety limit.' : 'ضبط GIF به محدودیت ۱۲ ثانیه رسید.')
       }
     }
     requestAnimationFrame(tick)

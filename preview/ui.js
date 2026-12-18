@@ -54,7 +54,9 @@ document
   .querySelectorAll('[data-icon]')
   .forEach((b) => b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon)))
 const on = (el, what, fn) => (typeof el === 'string' ? by(el) : el).addEventListener(what, fn)
-const click = (id, fn) => on(id, 'click', fn)\n// Keep language switching available even before the 3D model finishes loading.\nclick('language', () => location.assign(languageUrl(english ? 'fa' : 'en')))
+const click = (id, fn) => on(id, 'click', fn)
+// Keep language switching available even before the 3D model finishes loading.
+click('language', () => location.assign(languageUrl(english ? 'fa' : 'en')))
 const pressed = (id, b) => by(id).setAttribute('aria-pressed', String(!!b))
 const mobile = matchMedia('(max-width:880px)')
 const narrow = matchMedia('(max-width:620px)')

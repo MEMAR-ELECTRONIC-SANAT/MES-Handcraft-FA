@@ -350,6 +350,53 @@ export async function boot(bytes) {
     by('animation').innerHTML = icon('video') + (english ? 'Animation' : 'انیمیشن')
     if (reason) tell(reason)
   }
+  function paintGifOverlay(current, frameNumber) {
+    const ctx = current.context
+    const w = current.width, h = current.height
+    const en = current.language === 'en'
+    const pad = Math.max(12, Math.round(w * .025))
+    const titleSize = Math.max(17, Math.round(w * .033))
+    const smallSize = Math.max(10, Math.round(w * .019))
+    const lineHeight = smallSize + 5
+    ctx.save()
+    ctx.direction = en ? 'ltr' : 'rtl'
+    ctx.textBaseline = 'top'
+    ctx.fillStyle = 'rgba(5, 9, 14, .82)'
+    ctx.fillRect(0, 0, w, Math.min(112, Math.round(h * .31)))
+    ctx.fillStyle = '#f4f7fb'
+    ctx.font = '700 ' + titleSize + 'px system-ui, sans-serif'
+    ctx.textAlign = en ? 'left' : 'right'
+    const x = en ? pad : w - pad
+    ctx.fillText(current.title, x, pad, w - pad * 2)
+    ctx.fillStyle = '#9ed2ff'
+    ctx.font = '600 ' + smallSize + 'px system-ui, sans-serif'
+    ctx.fillText(current.group + '  ·  ' + current.handLabel, x, pad + titleSize + 5, w - pad * 2)
+    ctx.fillStyle = '#d7e0e9'
+    ctx.font = '400 ' + smallSize + 'px system-ui, sans-serif'
+    const words = String(current.description || '').split(/\\s+/)
+    const lines = []
+    let line = ''
+    for (const word of words) {
+      const candidate = line ? line + ' ' + word : word
+      if (line && ctx.measureText(candidate).width > w - pad * 2) {
+        lines.push(line); line = word
+        if (lines.length === 2) break
+      } else line = candidate
+    }
+    if (line && lines.length < 2) lines.push(line)
+    const descY = pad + titleSize + 8 + smallSize + 4
+    lines.forEach((value, i) => ctx.fillText(value, x, descY + i * lineHeight, w - pad * 2))
+    ctx.fillStyle = 'rgba(5, 9, 14, .82)'
+    ctx.fillRect(0, h - 30, w, 30)
+    ctx.fillStyle = '#dce8f4'
+    ctx.font = '600 ' + smallSize + 'px system-ui, sans-serif'
+    ctx.textAlign = en ? 'left' : 'right'
+    ctx.fillText(en
+      ? 'GIF  ·  ' + w + ' × ' + h + ' px  ·  14 FPS  ·  source 60 FPS  ·  frame ' + frameNumber
+      : 'GIF  ·  ' + w + ' × ' + h + ' پیکسل  ·  ۱۴ فریم/ثانیه  ·  منبع ۶۰ فریم/ثانیه  ·  فریم ' + frameNumber,
+      x, h - 22, w - pad * 2)
+    ctx.restore()
+  }
   function beginAnimationCapture(kind) {
     const fps = Number(by('animationFps').value)
     const targetWidth = kind === 'gif' ? 640 : Number(by('animationWidth').value)
@@ -362,7 +409,11 @@ export async function boot(bytes) {
     if (!context) throw new Error(english ? 'Could not create the recording surface.' : 'ساخت سطح ضبط امکان‌پذیر نیست.')
     const current = {
       kind, width, height, context, surface, frame: x.frame, playing, loop, rate,
-      motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity, camera: { look: { ...look }, pan: pan.clone(), zoom }
+      motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity,
+      language: english ? 'en' : 'fa', title: m.label, description: m.description,
+      group: m.parts ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی') : faGroup(m.group),
+      handLabel: x.pair ? (english ? 'Both hands' : 'هر دو دست') : x.hand === 'l' ? (english ? 'Left hand' : 'دست چپ') : (english ? 'Right hand' : 'دست راست'),
+      camera: { look: { ...look }, pan: pan.clone(), zoom }
     }
     if (kind === 'webm') {
       if (!canvas.captureStream || !window.MediaRecorder) throw new Error(english ? 'WebM recording is not supported by this browser.' : 'ضبط WebM در این مرورگر پشتیبانی نمی‌شود.')
@@ -429,7 +480,7 @@ export async function boot(bytes) {
     for (const e of m.events) {
       const b = document.createElement('button')
       b.dataset.f = e.frame
-      b.title = e.label + ' · فریم ' + e.frame
+      b.title = e.label + (english ? ' · frame ' : ' · فریم ') + e.frame
       b.textContent = e.label
       b.setAttribute('aria-label', b.title)
       b.onclick = () => seek(e.frame)
@@ -690,6 +741,10 @@ export async function boot(bytes) {
       ? 'Use controls to rotate, pan, or zoom. Arrow keys rotate, Shift+arrows pan, plus/minus zoom, and R resets the view.'
       : 'برای چرخاندن، جابه‌جایی یا بزرگ‌نمایی دوربین از کنترل‌ها استفاده کنید. کلیدهای جهت‌نما برای چرخش، Shift و جهت‌نما برای جابه‌جایی، مثبت و منفی برای بزرگ‌نمایی و R برای بازنشانی است.'
     const moveLabels = english ? ['Rotate','Pan','Zoom'] : ['چرخش','جابه‌جایی','بزرگ‌نمایی']
+    document.querySelectorAll('.speeds [data-rate]').forEach((el) => {
+      const value = Number(el.dataset.rate)
+      el.textContent = (english ? String(value) : ({0.25:'۰٫۲۵',0.5:'۰٫۵',1:'۱'}[value] || String(value))) + '×'
+    })
     ;[...by('move').children].forEach((row,i) => { if(row.firstElementChild) row.firstElementChild.textContent = moveLabels[i] || '' })
     categories.setLabel(english ? 'Filter by category' : 'فیلتر بر اساس دسته', english ? 'All categories' : 'همه دسته‌ها')
     categories.options([
@@ -985,6 +1040,7 @@ export async function boot(bytes) {
     if (dirty) draw()
     if (recording) {
       recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
+      if (recording.kind === 'gif') paintGifOverlay(recording, recording.frames.length + 1)
       if (recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 14) {
         recording.frames.push(recording.context.getImageData(0, 0, recording.width, recording.height).data)
         recording.lastFrame = now

@@ -408,7 +408,7 @@ export async function boot(bytes) {
     const context = surface.getContext('2d', { alpha: false, willReadFrequently: kind === 'gif' })
     if (!context) throw new Error(english ? 'Could not create the recording surface.' : 'ساخت سطح ضبط امکان‌پذیر نیست.')
     const current = {
-      kind, width, height, context, surface, frame: x.frame, playing, loop, rate,
+      kind, width, height, context, surface, includeOverlay: kind === 'gif' && by('gifOverlayOption')?.checked === true, frame: x.frame, playing, loop, rate,
       motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity,
       language: english ? 'en' : 'fa', title: m.label, description: m.description,
       group: m.parts ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی') : faGroup(m.group),
@@ -453,12 +453,14 @@ export async function boot(bytes) {
       '<label class="field" id="fpsField">' + (english ? 'Frame rate' : 'نرخ فریم') + '<select id="animationFps"><option value="15">15 FPS</option><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label>' +
       '<label class="field" id="widthField">' + (english ? 'Video width' : 'عرض ویدئو') + '<select id="animationWidth"><option value="480">480 px</option><option value="720" selected>720 px</option><option value="1080">1080 px</option></select></label>' +
       '<p id="animationHint" class="guide-note">' + (english ? 'WebM uses the selected frame rate and width. GIF uses 14 FPS, 640 px and up to 10 seconds to keep memory use reasonable.' : 'در WebM نرخ فریم و عرض دلخواه انتخاب می‌شود. GIF با ۱۴ فریم بر ثانیه، عرض ۶۴۰ پیکسل و حداکثر ۱۰ ثانیه ساخته می‌شود تا مصرف حافظه کنترل شود.') + '</p>' +
-      '<p class="error" id="animationError" role="alert"></p><div class="submit"><button id="startAnimation" class="accent">' + icon('video') + (english ? 'Start recording' : 'شروع ضبط') + '</button></div>')
+      '<label class="field" id="gifOverlayField" hidden><input type="checkbox" id="gifOverlayOption">' + (english ? 'Add motion details overlay to GIF' : 'افزودن نوشته‌های مشخصات حرکت به GIF') + '</label>' + '<p class="error" id="animationError" role="alert"></p><div class="submit"><button id="startAnimation" class="accent">' + icon('video') + (english ? 'Start recording' : 'شروع ضبط') + '</button></div>')
     on('animationFormat', 'change', () => {
       const gif = by('animationFormat').value === 'gif'
       by('fpsField').hidden = gif
       by('widthField').hidden = gif
+      by('gifOverlayField').hidden = !gif
     })
+    by('gifOverlayField').hidden = by('animationFormat').value !== 'gif'
     click('startAnimation', () => {
       try { beginAnimationCapture(by('animationFormat').value) }
       catch (e) { by('animationError').textContent = e.message }
@@ -700,7 +702,7 @@ export async function boot(bytes) {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
       else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen()
-      else throw Error('حالت تمام‌صفحه در این مرورگر در دسترس نیست.')
+      else throw Error(english ? 'Fullscreen mode is not available in this browser.' : 'حالت تمام‌صفحه در این مرورگر در دسترس نیست.')
     } catch (e) {
       tell(e.message)
     }
@@ -740,6 +742,13 @@ export async function boot(bytes) {
     by('language').querySelector('span').textContent = english ? 'فارسی' : 'English'
     by('language').title = english ? 'Switch to Persian' : 'تغییر زبان به انگلیسی'
     by('language').setAttribute('aria-label', english ? 'Switch to Persian' : 'تغییر زبان به انگلیسی')
+    by('close').title = english ? 'Close' : 'بستن'
+    by('close').setAttribute('aria-label', english ? 'Close' : 'بستن')
+    by('count').setAttribute('aria-label', english ? 'Motion count' : 'تعداد حرکت‌ها')
+    by('adjust').setAttribute('aria-label', english ? 'Camera controls' : 'تنظیمات دوربین')
+    by('timebar').setAttribute('aria-label', english ? 'Animation timeline' : 'خط زمان انیمیشن')
+    by('dialog').setAttribute('lang', english ? 'en' : 'fa')
+    by('content').setAttribute('dir', english ? 'ltr' : 'rtl')
     by('help').querySelector('span').textContent = english ? 'Help' : 'کمک'
     by('about').querySelector('span').textContent = english ? 'About' : 'درباره ما'
     by('fit').querySelector('span').textContent = english ? 'Rig' : 'تنظیم ریگ'
@@ -869,8 +878,8 @@ export async function boot(bytes) {
   const delta = { left: [-1, 0], up: [0, 1], down: [0, -1], right: [1, 0] }
   function move(type, dir) {
     const [dx, dy] = delta[dir] || [0, 0]
-    if (type === 'بزرگ‌نمایی') scaleبزرگ‌نمایی(dir === 'in' ? 0.84 : 1 / 0.84)
-    else if (type === 'جابه‌جایی')
+    if (type === 'Zoom' || type === 'بزرگ‌نمایی') scaleبزرگ‌نمایی(dir === 'in' ? 0.84 : 1 / 0.84)
+    else if (type === 'Pan' || type === 'جابه‌جایی')
       pan.add(
         v(-dx, dy, 0)
           .multiplyScalar(0.068 * look.span * zoom)
@@ -882,7 +891,7 @@ export async function boot(bytes) {
     }
     show()
   }
-  for (const type of ['چرخش', 'جابه‌جایی', 'بزرگ‌نمایی']) {
+  for (const type of ['Rotate', 'Pan', 'Zoom']) {
     const row = by('move').appendChild(document.createElement('div'))
     row.appendChild(document.createElement('span')).textContent = type
     for (const dir of type === 'بزرگ‌نمایی' ? ['out', 'in'] : Object.keys(delta)) {
@@ -959,12 +968,12 @@ export async function boot(bytes) {
     if (e.target === canvas) {
       const dir = e.code.replace('Arrow', '').toLowerCase()
       if (Object.hasOwn(delta, dir)) {
-        move(e.shiftKey ? 'جابه‌جایی' : 'چرخش', dir)
+        move(e.shiftKey ? 'Pan' : 'Rotate', dir)
         e.preventDefault()
         return
       }
       if (['+', '=', '-'].includes(e.key)) {
-        move('بزرگ‌نمایی', e.key === '-' ? 'out' : 'in')
+        move('Zoom', e.key === '-' ? 'out' : 'in')
         e.preventDefault()
         return
       }
@@ -1052,7 +1061,7 @@ export async function boot(bytes) {
     if (dirty) draw()
     if (recording) {
       recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
-      if (recording.kind === 'gif') paintGifOverlay(recording, recording.frames.length + 1)
+      if (recording.kind === 'gif' && recording.includeOverlay) paintGifOverlay(recording, recording.frames.length + 1)
       if (recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 14) {
         recording.frames.push(recording.context.getImageData(0, 0, recording.width, recording.height).data)
         recording.lastFrame = now

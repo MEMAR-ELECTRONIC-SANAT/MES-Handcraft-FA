@@ -365,7 +365,7 @@ export async function boot(bytes) {
       motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], lastFrame: -Infinity, camera: { look: { ...look }, pan: pan.clone(), zoom }
     }
     if (kind === 'webm') {
-      if (!surface.captureStream || !window.MediaRecorder) throw new Error(english ? 'WebM recording is not supported by this browser.' : 'ضبط WebM در این مرورگر پشتیبانی نمی‌شود.')
+      if (!canvas.captureStream || !window.MediaRecorder) throw new Error(english ? 'WebM recording is not supported by this browser.' : 'ضبط WebM در این مرورگر پشتیبانی نمی‌شود.')
       const mime = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'].find((type) => MediaRecorder.isTypeSupported(type))
       if (!mime) throw new Error(english ? 'No supported WebM encoder was found.' : 'رمزگذار WebM سازگار پیدا نشد.')
       current.stream = canvas.captureStream(fps)
@@ -374,11 +374,11 @@ export async function boot(bytes) {
       current.recorder.ondataavailable = (event) => { if (event.data.size) current.chunks.push(event.data) }
       current.recorder.onerror = () => tell(english ? 'WebM recording failed.' : 'ضبط WebM ناموفق بود.')
       current.recorder.onstop = () => {
-        if (!current.chunks.length) return
+        current.stream.getTracks().forEach((track) => track.stop())
+        if (!current.chunks.length) { tell(english ? 'The browser produced an empty WebM file.' : 'مرورگر فایل WebM خالی تولید کرد.'); return }
         const blob = new Blob(current.chunks, { type: current.recorder.mimeType || 'video/webm' })
         download('MES_Handcraft_' + current.motion + '_' + current.hand + '.webm', blob, 'video/webm')
         tell(english ? 'WebM video saved (VP8-compatible).' : 'ویدئوی WebM با رمزگذار سازگار ذخیره شد.')
-        current.stream.getTracks().forEach((track) => track.stop())
       }
       current.recorder.start()
     }
@@ -397,7 +397,7 @@ export async function boot(bytes) {
       return
     }
     modal(english ? 'Export animation' : 'خروجی انیمیشن',
-      '<p>' + (english ? 'Record the selected 3D motion for one complete cycle. The recording uses the exact current camera angle and direction.' : 'از حرکت سه‌بعدی انتخاب‌شده یک دور کامل ضبط می‌شود. حالت دست و ضبط دقیقاً از همان زاویه و جهت دوربین فعلی سایت انجام می‌شود.') + '</p>' +
+      '<p>' + (english ? 'Record the selected 3D motion for one complete cycle. The recording uses the exact current camera angle and direction.' : 'از حرکت سه‌بعدی انتخاب‌شده یک دور کامل ضبط می‌شود. حالت دست حفظ می‌شود و ضبط دقیقاً از همان زاویه و جهت دوربین فعلی سایت انجام می‌شود.') + '</p>' +
       '<label class="field">' + (english ? 'Format' : 'قالب خروجی') + '<select id="animationFormat"><option value="webm">WebM · video</option><option value="gif">GIF · animated image</option></select></label>' +
       '<label class="field" id="fpsField">' + (english ? 'Frame rate' : 'نرخ فریم') + '<select id="animationFps"><option value="15">15 FPS</option><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label>' +
       '<label class="field" id="widthField">' + (english ? 'Video width' : 'عرض ویدئو') + '<select id="animationWidth"><option value="480">480 px</option><option value="720" selected>720 px</option><option value="1080">1080 px</option></select></label>' +

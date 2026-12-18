@@ -391,7 +391,8 @@ export async function boot(bytes) {
     const old = x.id
     x.id = id
     if (!preserve) x.frame = keyframes[id] ?? round(m.frames * 0.44)
-    x.pair = pairable(m)
+    if (!preserve) x.pair = pairable(m)
+    else x.pair = x.pair && pairable(m)
     by('family').textContent = m.parts
       ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی')
       : faGroup(m.group) +
@@ -408,12 +409,12 @@ export async function boot(bytes) {
     reset()
     show()
     if (!preserve && playing) seek(0, false)
-    if (mobile.matches) drawer(false)
+    if (!preserve && mobile.matches) drawer(false)
     if (!mobile.matches && results.contains(document.activeElement))
       by('player').focus({ preventScroll: true })
     if (location.hash !== '#' + id)
       try {
-        history.replaceState(null, '', '#' + id)
+        history.replaceState(null, '', location.pathname + location.search + '#' + id)
       } catch {}
   }
   const order = ['Grips', 'Manipulation', 'Climbing', 'Exchange', 'Touch', 'Signals', 'Presence', 'Dexterity']

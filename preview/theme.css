@@ -1396,3 +1396,35 @@ dialog.informational #content {
     display: none;
   }
 }
+
+
+/* Persian-to-English language switch */
+header .language-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding-inline: 12px;
+  color: #e1e6eb;
+  border: 1px solid #4b535e;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+header .language-link:hover,
+header .language-link:focus-visible {
+  color: #ffad86;
+  border-color: #9b684f;
+  background: #ffffff08;
+}
+@media (max-width: 670px) {
+  header .language-link {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    font-size: 11px;
+  }
+}

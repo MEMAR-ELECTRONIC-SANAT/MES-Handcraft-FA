@@ -85,9 +85,8 @@ function composite(r) {
       float noise=hash(gl_FragCoord.xy);
       float amount=contact(p,n,noise*6.283);
       vec4 raw=texture2D(rgb,tex);
-      vec2 x=tex-vec2(.47,.515);
-      vec3 bg=mix(vec3(.0044,.0056,.0076),vec3(.047,.059,.075),exp(-5.7*dot(x,x))*.86);
-      bg+=vec3(.0038,.0025,.0014)*max(.0,tex.x-.23);
+      // Keep the studio backdrop neutral and uniform: no circular halo behind the subject.
+      vec3 bg=vec3(.008,.010,.014);
       vec3 col=raw.rgb*amount+bg*(1.-raw.a);
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>

@@ -710,6 +710,18 @@ export async function boot(bytes) {
     document.documentElement.dir = english ? 'ltr' : 'rtl'
     if (english) restoreCatalog(clips)
     else localizeCatalog(clips)
+    // Some player entries are shallow copies when they carry interaction data.
+    // Synchronize their language-dependent fields after changing the source catalog.
+    for (const take of clips.takes) {
+      const entry = play.lookup.get(take.id)
+      if (entry && entry !== take) {
+        entry.label = take.label
+        entry.description = take.description
+        entry.group = take.group
+        entry.events = take.events
+        entry.parts = take.parts
+      }
+    }
     const labels = english
       ? { browse:'Browse motions', library:'Motion library', dismiss:'Close motion library', search:'Search motions', category:'All categories', left:'Left', right:'Right', pair:'Both', showProp:'Object', showWrist:'Wrist motion', custom:'My rig', camera:'Camera', reset:'Reset view', full:'Fullscreen', palm:'Palm', back:'Back of hand', profile:'Side view', finish:'Done', time:'Animation frame', play:'Play or pause', prev:'Previous frame', next:'Next frame', repeat:'Loop playback', events:'Motion events', stage:'3D hand animation' }
       : { browse:'مرور حرکت‌ها', library:'کتابخانه حرکت‌ها', dismiss:'بستن کتابخانه حرکت‌ها', search:'جست‌وجوی حرکت‌ها', category:'همه دسته‌ها', left:'چپ', right:'راست', pair:'هر دو', showProp:'شیء', showWrist:'حرکت مچ', custom:'ریگ من', camera:'دوربین', reset:'بازنشانی نما', full:'تمام‌صفحه', palm:'کف دست', back:'پشت دست', profile:'نمای جانبی', finish:'تمام', time:'فریم انیمیشن', play:'پخش یا مکث', prev:'فریم قبلی', next:'فریم بعدی', repeat:'تکرار خودکار', events:'رویدادهای حرکت', stage:'نمای سه‌بعدی دست' }

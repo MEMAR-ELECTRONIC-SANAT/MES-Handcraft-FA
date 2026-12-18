@@ -90,7 +90,6 @@ function applyShellLanguage() {
   text('#back', en ? 'Back of hand' : 'پشت دست')
   text('#profile', en ? 'Side view' : 'نمای جانبی')
   text('#finish', en ? 'Done' : 'تمام')
-  text('#search', '')
   const search = by('search')
   if (search) { search.placeholder = en ? 'Search motions' : 'جست‌وجوی حرکت‌ها'; search.setAttribute('aria-label', search.placeholder) }
   const titles = en
@@ -105,6 +104,9 @@ function applyShellLanguage() {
       if (['help','about','fit','export','animation'].includes(id)) el.title=value
     }
   }
+  attr('#library','aria-label',en ? 'Motion library' : 'مرورگر حرکت‌ها')
+  attr('#takes','aria-label',en ? 'Motion library' : 'کتابخانه حرکت‌ها')
+  attr('#player','aria-label',en ? '3D animation preview' : 'پیش‌نمایش سه‌بعدی انیمیشن')
   attr('.repository','aria-label',en ? 'MES-Handcraft-FA repository on GitHub' : 'مخزن MES-Handcraft-FA در گیت‌هاب')
   attr('.repository','title',en ? 'MES-Handcraft-FA repository on GitHub' : 'مخزن MES-Handcraft-FA در گیت‌هاب')
   attr('.mes-tools','aria-label',en ? 'MES tools' : 'ابزارهای MES')
@@ -131,6 +133,8 @@ function setLanguage(next) {
   url.searchParams.set('lang', english ? 'en' : 'fa')
   history.replaceState(null, '', url.pathname + url.search + url.hash)
   applyShellLanguage()
+  clearTimeout(toastTimer)
+  if (by('message')) by('message').hidden = true
   applyLanguage?.()
 }
 applyShellLanguage()
@@ -840,6 +844,12 @@ export async function boot(bytes) {
 
     if (recording) {
       by('animation').innerHTML = icon('video') + (english ? 'Stop recording' : 'پایان ضبط')
+      recording.language = english ? 'en' : 'fa'
+      recording.title = m?.label || recording.title
+      recording.description = m?.description || recording.description
+      recording.events = (m?.events || []).map(event => ({ frame: event.frame, label: event.label }))
+      recording.group = m?.parts ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی') : faGroup(m?.group || '')
+      recording.handLabel = x.pair ? (english ? 'Both hands' : 'هر دو دست') : x.hand === 'l' ? (english ? 'Left hand' : 'دست چپ') : (english ? 'Right hand' : 'دست راست')
     }
     if (openDialog) {
       if (openInfo === 'help') showHelp()
@@ -1112,7 +1122,7 @@ export async function boot(bytes) {
     dirty = false
   }
   function tick(now) {
-    if (playing && !win.open && !document.hidden && events.getAttribute('aria-expanded') !== 'true') {
+    if (playing && !win.open && !document.hidden && events.getAttribute('aria-expanded') !== 'true' && !(recording?.kind === 'gif' && recording.holdFramesRemaining > 0)) {
       if (last) {
         x.frame += min((now - last) * 0.06, 5) * rate
         show()

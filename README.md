@@ -26,10 +26,6 @@
 </p>
 
 <p align="center">
-  <a href="preview/">
-    <img src="preview/MES_Animated_Logo_800x726.webp" alt="لوگوی متحرک MES در پیش‌نمایش پروژه" width="240">
-  </a>
-  <br>
   <strong>تصاویر و منابع پیش‌نمایش فارسی</strong> · <a href="preview/">مشاهده تصاویر و فایل‌های پیش‌نمایش</a>
 </p>
 
@@ -194,10 +190,6 @@ MES-Handcraft-FA is a Persian-localized and documented fork of **Handcraft**, a 
 
 
 <p align="center">
-  <a href="preview/">
-    <img src="preview/MES_Animated_Logo_800x726.webp" alt="MES animated logo preview" width="240">
-  </a>
-  <br>
   <strong>Persian preview visuals and assets</strong> · <a href="preview/">Browse preview images and source files</a>
 </p>
 
@@ -254,5 +246,5 @@ Original code, animation data, and third-party assets remain subject to their re
 </div>
 
 <p align="center">
-  <img src="Images/GitHub-Assets/MES_Animated_Logo_640x480.svg" alt="MES animated logo" width="280">
+  <img src="preview/MES_Animated_Logo_800x726.webp" alt="MES Animated Logo" width="280">
 </p>

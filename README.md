@@ -59,7 +59,7 @@ Handcraft مجموعه‌ای از **۶۴ حرکت دست با نرخ ۶۰ FPS**
 
 | بخش | توضیح |
 |---|---|
-| [preview](preview/) | رابط و منابع پیش‌نمایش تحت وب |
+| [preview](preview/) | رابط و منابع پیش‌نمایش تحت وب؛ [راهنمای این بخش](preview/README.md) |
 | [library](library/) | داده‌ها، مدل‌ها و مجموعه انیمیشن |
 | [blender](blender/) | منابع و گردش‌کارهای Blender |
 | [unreal](unreal/) | منابع و راهنمای Unreal Engine |
@@ -196,7 +196,7 @@ MES-Handcraft-FA is a Persian-localized and documented fork of **Handcraft**, a 
 
 | Resource | Directory |
 |---|---|
-| Web preview | [preview/](preview/) |
+| Web preview | [preview/](preview/) · [Preview README](preview/README.md) |
 | Animation library | [library/](library/) |
 | Blender resources | [blender/](blender/) |
 | Unreal Engine resources | [unreal/](unreal/) |

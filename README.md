@@ -18,6 +18,21 @@
 
 **MES-Handcraft-FA** نسخه فارسی و مستندسازی‌شده پروژه متن‌باز **Handcraft** است؛ مجموعه‌ای از حرکات آماده برای دست‌های سه‌بعدی که ابزار پیش‌نمایش، انتخاب حرکت و خروجی‌گیری در مرورگر را در کنار منابع و گردش‌کارهای Blender، glTF و Unreal Engine فراهم می‌کند.
 
+
+<p align="center">
+  <a href="preview/">
+    <img src="preview/Cup%20a%20ball-FA.jpg" alt="تصویر پیش‌نمایش فارسی انیمیشن دست در پروژه MES-Handcraft-FA" width="82%">
+  </a>
+</p>
+
+<p align="center">
+  <a href="preview/">
+    <img src="preview/MES_Animated_Logo_800x726.webp" alt="لوگوی متحرک MES در پیش‌نمایش پروژه" width="240">
+  </a>
+  <br>
+  <strong>تصاویر و منابع پیش‌نمایش فارسی</strong> · <a href="preview/">مشاهده تصاویر و فایل‌های پیش‌نمایش</a>
+</p>
+
 > این مخزن یک Fork مستقل و ترجمه/مستندسازی فارسی از پروژه اصلی است. کد، انیمیشن‌ها و دارایی‌های اصلی به نویسندگان و صاحبان حقوق مربوطه تعلق دارند. MES مسئول ترجمه فارسی، مستندات و تغییرات افزوده‌شده در این Fork است.
 
 <p align="center">
@@ -175,6 +190,21 @@ MES-Handcraft-FA/
 **64 reusable 3D hand animations at 60 frames per second.**
 
 MES-Handcraft-FA is a Persian-localized and documented fork of **Handcraft**, a collection of reusable hand motions with browser preview/export workflows and resources for Blender, glTF, and Unreal Engine 5.9.
+
+
+<p align="center">
+  <a href="preview/">
+    <img src="preview/Cup%20a%20ball-FA.jpg" alt="Persian browser preview of a 3D hand animation in MES-Handcraft-FA" width="82%">
+  </a>
+</p>
+
+<p align="center">
+  <a href="preview/">
+    <img src="preview/MES_Animated_Logo_800x726.webp" alt="MES animated logo preview" width="240">
+  </a>
+  <br>
+  <strong>Persian preview visuals and assets</strong> · <a href="preview/">Browse preview images and source files</a>
+</p>
 
 ## Features
 

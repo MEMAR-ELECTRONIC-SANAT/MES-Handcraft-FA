@@ -192,11 +192,6 @@ MES-Handcraft-FA/
 MES-Handcraft-FA is a Persian-localized and documented fork of **Handcraft**, a collection of reusable hand motions with browser preview/export workflows and resources for Blender, glTF, and Unreal Engine 5.9.
 
 
-<p align="center">
-  <a href="preview/">
-    <img src="preview/Cup%20a%20ball-FA.jpg" alt="Persian browser preview of a 3D hand animation in MES-Handcraft-FA" width="82%">
-  </a>
-</p>
 
 <p align="center">
   <a href="preview/">

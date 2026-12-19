@@ -852,6 +852,9 @@ export async function boot(bytes) {
       recording.events = (m?.events || []).map(event => ({ frame: event.frame, label: event.label }))
       recording.group = m?.parts ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی') : faGroup(m?.group || '')
       recording.handLabel = x.pair ? (english ? 'Both hands' : 'هر دو دست') : x.hand === 'l' ? (english ? 'Left hand' : 'دست چپ') : (english ? 'Right hand' : 'دست راست')
+    } else {
+      // The recording button replaces its original span with raw HTML; restore its label on every language change.
+      by('animation').innerHTML = icon('video') + (english ? 'Animation' : 'انیمیشن')
     }
     if (openDialog) {
       if (openInfo === 'help') showHelp()

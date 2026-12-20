@@ -55,6 +55,7 @@ Handcraft مجموعه‌ای از **۶۴ حرکت دست با نرخ ۶۰ FPS**
 - منابع و راهنماهای استفاده در Blender، glTF و Unreal Engine 5.9
 - ابزارها و نمونه‌های Retargeting برای انتقال حرکت به ریگ‌های دیگر
 - داده‌ها و مسیرهای انیمیشن قابل بررسی و استفاده مجدد
+- گالری GIF برای مشاهده سریع نمونه حرکت‌ها، همراه با توضیح فارسی و انگلیسی هر فایل؛ [مشاهده گالری AnimAtion-GIF](AnimAtion-GIF/README.md)
 
 ## مشاهده و شروع کار
 
@@ -71,6 +72,7 @@ Handcraft مجموعه‌ای از **۶۴ حرکت دست با نرخ ۶۰ FPS**
 | بخش | توضیح |
 |---|---|
 | [preview](preview/) | رابط و منابع پیش‌نمایش تحت وب؛ [راهنمای این بخش](preview/README.md) |
+| [AnimAtion-GIF](AnimAtion-GIF/) | نمونه‌های GIF از حرکت‌ها؛ [گالری و توضیحات دوزبانه](AnimAtion-GIF/README.md) |
 | [library](library/) | داده‌ها، مدل‌ها و مجموعه انیمیشن |
 | [blender](blender/) | منابع و گردش‌کارهای Blender |
 | [unreal](unreal/) | منابع و راهنمای Unreal Engine |
@@ -81,6 +83,16 @@ Handcraft مجموعه‌ای از **۶۴ حرکت دست با نرخ ۶۰ FPS**
 | [.github/workflows](.github/workflows/) | گردش‌کارهای CI و انتشار GitHub Pages |
 | [Images/GitHub-Assets](Images/GitHub-Assets/) | دارایی‌های گرافیکی و هویت بصری MES در مستندات |
 
+
+## گالری GIF انیمیشن‌ها
+
+برای مشاهده سریع ژست‌ها و حرکت‌های دست، مجموعه GIFهای موجود در مخزن را در صفحه اختصاصی زیر ببینید. در آن صفحه هر GIF به‌صورت متحرک نمایش داده شده و با نام فایل، دست مورد استفاده و توضیح فارسی/انگلیسی معرفی می‌شود:
+
+<p align="center">
+  <a href="AnimAtion-GIF/README.md"><strong>🖐️ مشاهده گالری GIF و توضیحات دوزبانه</strong></a>
+</p>
+
+**[ورود به پوشه AnimAtion-GIF](AnimAtion-GIF/)** · **[بازگشت به این README](README.md)**
 
 ## دارایی‌های گرافیکی MES
 
@@ -109,6 +121,7 @@ MES-Handcraft-FA/
 ├── examples/            # نمونه‌ها و پروژه‌های آزمایشی
 ├── library/             # کتابخانه داده‌ها و انیمیشن‌ها
 ├── preview/             # رابط و برنامه پیش‌نمایش
+├── AnimAtion-GIF/       # نمونه‌های GIF و README دوزبانه
 ├── retarget/             # منابع انتقال حرکت به ریگ‌های دیگر
 ├── tests/               # آزمون‌ها
 ├── tools/               # ابزارهای کمکی و Build

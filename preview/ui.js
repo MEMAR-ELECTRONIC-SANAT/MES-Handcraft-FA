@@ -399,7 +399,7 @@ export async function boot(bytes) {
       setTimeout(() => {
         try {
           if (current.frames.length < 2) throw new Error(english ? 'Not enough frames were captured.' : 'فریم کافی برای ساخت GIF ثبت نشد.')
-          const bytes = encodeGIF(current.frames, current.width, current.height, 7)
+          const bytes = encodeGIF(current.frames, current.width, current.height, 6)
           const name = 'MES_Handcraft_' + current.motion + '_' + current.hand + '.gif'
           download(name, bytes, 'image/gif')
           tell((english ? 'GIF saved · ' : 'فایل GIF ذخیره شد · ') + current.frames.length + (english ? ' frames' : ' فریم'))
@@ -454,28 +454,24 @@ export async function boot(bytes) {
     const descY = pad + titleSize + 8 + smallSize + 4
     lines.forEach((value, i) => ctx.fillText(value, x, descY + i * lineHeight, w - pad * 2))
 
-    // A compact, right-aligned event tag appears at the marked frame.
-    const tolerance = 60 / 14 / 2
-    const eventIndex = current.events.findIndex((event, index) =>
-      !current.shownEvents.has(index) && Math.abs(sourceFrame - event.frame) <= tolerance
-    )
-    if (eventIndex < 0) { ctx.restore(); return false }
-    const event = current.events[eventIndex]
-    current.shownEvents.add(eventIndex)
-    const eventText = en ? event.label + '  ·  Frame ' + event.frame : event.label + '  ·  فریم ' + event.frame
-    const eventFont = Math.max(12, Math.round(smallSize * 1.15))
-    ctx.font = '700 ' + eventFont + 'px system-ui, sans-serif'
-    ctx.textAlign = 'right'
-    const bannerHeight = Math.max(34, smallSize + 18)
-    const bannerWidth = Math.min(w - pad * 2, Math.ceil(ctx.measureText(eventText).width + 26))
-    const bannerX = w - pad - bannerWidth
-    const bannerY = h - bannerHeight - pad
-    ctx.fillStyle = 'rgba(5, 9, 14, .9)'
-    ctx.fillRect(bannerX, bannerY, bannerWidth, bannerHeight)
-    ctx.fillStyle = '#ffffff'
-    ctx.fillText(eventText, w - pad - 12, bannerY + 9, bannerWidth - 20)
+    // Keep the latest event and source frame visible in a continuous bottom-right strip.
+    const event = current.events.findLast((item) => item.frame <= sourceFrame)
+    if (event) {
+      const eventText = en ? event.label + '  ·  Frame ' + Math.round(sourceFrame) : event.label + '  ·  فریم ' + Math.round(sourceFrame)
+      const eventFont = Math.max(12, Math.round(smallSize * 1.15))
+      ctx.font = '700 ' + eventFont + 'px system-ui, sans-serif'
+      ctx.textAlign = 'right'
+      const bannerHeight = Math.max(34, smallSize + 18)
+      const bannerWidth = Math.min(w - pad * 2, Math.ceil(ctx.measureText(eventText).width + 26))
+      const bannerX = w - pad - bannerWidth
+      const bannerY = h - bannerHeight - pad
+      ctx.fillStyle = 'rgba(5, 9, 14, .9)'
+      ctx.fillRect(bannerX, bannerY, bannerWidth, bannerHeight)
+      ctx.fillStyle = '#ffffff'
+      ctx.fillText(eventText, w - pad - 12, bannerY + 9, bannerWidth - 20)
+    }
     ctx.restore()
-    return true
+    return false
   }
   function beginAnimationCapture(kind) {
     const fps = Number(by('animationFps').value)
@@ -490,7 +486,7 @@ export async function boot(bytes) {
     const current = {
       kind, width, height, context, surface, includeOverlay: kind === 'gif' && by('gifOverlayOption')?.checked === true, frame: x.frame, playing, loop, rate,
       motion: m.id, hand: x.pair ? 'both' : x.hand, frames: [], motionFrames: 0, lastFrame: -Infinity,
-      language: english ? 'en' : 'fa', title: m.label, description: m.description, events: (m.events || []).map(event => ({ frame: event.frame, label: event.label })), shownEvents: new Set(), holdFrame: null, holdFramesRemaining: 0,
+      language: english ? 'en' : 'fa', title: m.label, description: m.description, events: (m.events || []).map(event => ({ frame: event.frame, label: event.label })), 
       group: m.parts ? (english ? 'Climbing / Sequence' : 'صخره‌نوردی / توالی حرکتی') : faGroup(m.group),
       handLabel: x.pair ? (english ? 'Both hands' : 'هر دو دست') : x.hand === 'l' ? (english ? 'Left hand' : 'دست چپ') : (english ? 'Right hand' : 'دست راست'),
       camera: { look: { ...look }, pan: pan.clone(), zoom }
@@ -532,7 +528,7 @@ export async function boot(bytes) {
       '<label class="field">' + (english ? 'Format' : 'قالب خروجی') + '<select id="animationFormat"><option value="webm">WebM · video</option><option value="gif">GIF · animated image</option></select></label>' +
       '<label class="field" id="fpsField">' + (english ? 'Frame rate' : 'نرخ فریم') + '<select id="animationFps"><option value="15">15 FPS</option><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></label>' +
       '<label class="field" id="widthField">' + (english ? 'Video width' : 'عرض ویدئو') + '<select id="animationWidth"><option value="480">480 px</option><option value="720" selected>720 px</option><option value="1080">1080 px</option></select></label>' +
-      '<p id="animationHint" class="guide-note">' + (english ? 'WebM uses the selected frame rate and width. GIF uses 14 FPS, 640 px and up to 10 seconds. You can optionally add a motion-details overlay.' : 'در WebM نرخ فریم و عرض دلخواه انتخاب می‌شود. GIF با ۱۴ فریم بر ثانیه، عرض ۶۴۰ پیکسل و حداکثر ۱۰ ثانیه ساخته می‌شود. افزودن نوشته‌های مشخصات حرکت اختیاری است.') + '</p>' +
+      '<p id="animationHint" class="guide-note">' + (english ? 'WebM uses the selected frame rate and width. GIF uses 18 FPS capture, 640 px and up to 12 seconds. The optional overlay shows the latest event and frame continuously, without pausing playback.' : 'در WebM نرخ فریم و عرض دلخواه انتخاب می‌شود. GIF با نرخ ضبط ۱۸ فریم بر ثانیه، عرض ۶۴۰ پیکسل و حداکثر ۱۲ ثانیه ساخته می‌شود. نوار مشخصات، رویداد جاری و شماره فریم را پیوسته و بدون مکث نمایش می‌دهد.') + '</p>' +
       '<label class="field" id="gifOverlayField" hidden><input type="checkbox" id="gifOverlayOption">' + (english ? 'Add motion details overlay to GIF' : 'افزودن نوشته‌های مشخصات حرکت به GIF') + '</label>' + '<p class="error" id="animationError" role="alert"></p><div class="submit"><button id="startAnimation" class="accent">' + icon('video') + (english ? 'Start recording' : 'شروع ضبط') + '</button></div>')
     on('animationFormat', 'change', () => {
       const gif = by('animationFormat').value === 'gif'
@@ -863,7 +859,7 @@ export async function boot(bytes) {
     }
   }
   function showHelp() {
-    if (english) { modal('Handcraft — User Guide', '<div class="guide-content" dir="ltr"><div class="mes-dialog-brand" dir="ltr"><img src="__MES_LOGO__" alt="MES logo"><div><div class="mes-brand-fa">Memar Electronic Sanat</div><div class="mes-brand-en">MEMAR ELECTRONIC SANAT (MES)</div><div class="mes-brand-slogan">Your partner in designing and building reliable circuits</div></div></div><p class="guide-lead">Handcraft is an interactive tool to explore, inspect, retarget, and export human hand animations.</p><h3>Motion library</h3><ul><li>Select a motion from the side library. Search by name or filter by category. On narrow screens, open the library with its list button.</li><li>The central 3D viewport shows the animation. Supported clips can be viewed with the left hand, right hand, or both hands.</li><li>Toggle Object to show props, Wrist Motion to show wrist animation, and My Rig after importing a custom rig.</li></ul><h3>Playback and timeline</h3><ul><li>Play/Pause starts or stops animation. Previous/Next step frame by frame.</li><li>Drag the timeline to seek. Event markers indicate key moments; select one to jump to its frame.</li><li>Playback speed: 0.25×, 0.5×, or 1×. Loop enables continuous playback. Reference rate is 60 fps.</li></ul><h3>Camera</h3><ul><li>Drag on the model to orbit; hold Shift while dragging to pan.</li><li>Use the mouse wheel or a two-finger gesture to zoom.</li><li>Palm, Back, and Side View are preset angles. Reset restores the default view; Fullscreen expands the viewport.</li></ul><h3>Rigging and export</h3><ul><li>Import a rigged GLB character to retarget hand motions. An optional JSON bone map is supported. Fit-to-finger-width and keep-rest-pose options are available. The rig needs compatible wrist and finger bones.</li><li>Select a motion and hand, then choose target skeleton and output format: full interaction GLB, finger-motion GLB, JSON rotations/timing, all motions, or catalog. Wrist motion can be included in supported formats.</li><li>Processing runs locally in your browser. Click Download to save the result.</li></ul><h3>Animated image and video export</h3><ul><li>Click Animation to record the selected motion for one complete cycle. The current hand mode and camera angle are preserved.</li><li>WebM supports 15, 24, 30, or 60 FPS and selectable output width. GIF is captured at approximately 14 FPS, 640 px wide, with a 10-second safety limit.</li><li>During recording, use Stop recording in the header to finish early. The original playback position, speed, and loop setting are restored afterward.</li></ul><h3>Keyboard shortcuts</h3><ul><li><kbd>Space</kbd> Play/Pause</li><li><kbd>←</kbd>/<kbd>→</kbd> Previous/Next frame</li><li><kbd>Home</kbd> First frame; <kbd>End</kbd> Last frame</li><li>In the viewport: arrows orbit, Shift+arrows pan, <kbd>+</kbd>/<kbd>-</kbd> zoom, <kbd>R</kbd> reset.</li></ul><h3>Website</h3><p>This is the MES-hosted bilingual adaptation of the open-source Handcraft project. Use a recent Firefox, Chrome, or Edge with WebGL 2 enabled. Initial model loading may take a little time; the browser can cache the model.</p><p class="guide-note">This community fork does not imply official affiliation or endorsement by the original developer. See the GitHub link in the header for source and changes.</p></div>'); activeInfoDialog = 'help'; return }
+    if (english) { modal('Handcraft — User Guide', '<div class="guide-content" dir="ltr"><div class="mes-dialog-brand" dir="ltr"><img src="__MES_LOGO__" alt="MES logo"><div><div class="mes-brand-fa">Memar Electronic Sanat</div><div class="mes-brand-en">MEMAR ELECTRONIC SANAT (MES)</div><div class="mes-brand-slogan">Your partner in designing and building reliable circuits</div></div></div><p class="guide-lead">Handcraft is an interactive tool to explore, inspect, retarget, and export human hand animations.</p><h3>Motion library</h3><ul><li>Select a motion from the side library. Search by name or filter by category. On narrow screens, open the library with its list button.</li><li>The central 3D viewport shows the animation. Supported clips can be viewed with the left hand, right hand, or both hands.</li><li>Toggle Object to show props, Wrist Motion to show wrist animation, and My Rig after importing a custom rig.</li></ul><h3>Playback and timeline</h3><ul><li>Play/Pause starts or stops animation. Previous/Next step frame by frame.</li><li>Drag the timeline to seek. Event markers indicate key moments; select one to jump to its frame.</li><li>Playback speed: 0.25×, 0.5×, or 1×. Loop enables continuous playback. Reference rate is 60 fps.</li></ul><h3>Camera</h3><ul><li>Drag on the model to orbit; hold Shift while dragging to pan.</li><li>Use the mouse wheel or a two-finger gesture to zoom.</li><li>Palm, Back, and Side View are preset angles. Reset restores the default view; Fullscreen expands the viewport.</li></ul><h3>Rigging and export</h3><ul><li>Import a rigged GLB character to retarget hand motions. An optional JSON bone map is supported. Fit-to-finger-width and keep-rest-pose options are available. The rig needs compatible wrist and finger bones.</li><li>Select a motion and hand, then choose target skeleton and output format: full interaction GLB, finger-motion GLB, JSON rotations/timing, all motions, or catalog. Wrist motion can be included in supported formats.</li><li>Processing runs locally in your browser. Click Download to save the result.</li></ul><h3>Animated image and video export</h3><ul><li>Click Animation to record the selected motion for one complete cycle. The current hand mode and camera angle are preserved.</li><li>WebM supports 15, 24, 30, or 60 FPS and selectable output width. GIF is captured at 18 FPS, 640 px wide, with a 12-second limit. The optional overlay continuously displays the current event and frame without holding the animation.</li><li>During recording, use Stop recording in the header to finish early. The original playback position, speed, and loop setting are restored afterward.</li></ul><h3>Keyboard shortcuts</h3><ul><li><kbd>Space</kbd> Play/Pause</li><li><kbd>←</kbd>/<kbd>→</kbd> Previous/Next frame</li><li><kbd>Home</kbd> First frame; <kbd>End</kbd> Last frame</li><li>In the viewport: arrows orbit, Shift+arrows pan, <kbd>+</kbd>/<kbd>-</kbd> zoom, <kbd>R</kbd> reset.</li></ul><h3>Website</h3><p>This is the MES-hosted bilingual adaptation of the open-source Handcraft project. Use a recent Firefox, Chrome, or Edge with WebGL 2 enabled. Initial model loading may take a little time; the browser can cache the model.</p><p class="guide-note">This community fork does not imply official affiliation or endorsement by the original developer. See the GitHub link in the header for source and changes.</p></div>'); activeInfoDialog = 'help'; return }
 
     modal(
       'راهنمای کامل برنامه و وب‌سایت',
@@ -900,7 +896,7 @@ export async function boot(bytes) {
         '<h3>۵. خروجی ویدئویی و تصویر متحرک</h3>' +
         '<ul>' +
           '<li>با دکمه «انیمیشن» از حرکت انتخاب‌شده یک دور کامل ضبط کنید. حالت انتخاب دست و زاویه دوربین فعلی حفظ می‌شود.</li>' +
-          '<li>در قالب WebM می‌توانید نرخ ۱۵، ۲۴، ۳۰ یا ۶۰ فریم بر ثانیه و عرض خروجی را انتخاب کنید. GIF با نرخ حدود ۱۴ فریم بر ثانیه، عرض ۶۴۰ پیکسل و حداکثر زمان ۱۰ ثانیه ساخته می‌شود.</li>' +
+          '<li>در قالب WebM می‌توانید نرخ ۱۵، ۲۴، ۳۰ یا ۶۰ فریم بر ثانیه و عرض خروجی را انتخاب کنید. GIF با نرخ ضبط ۱۸ فریم بر ثانیه، عرض ۶۴۰ پیکسل و حداکثر زمان ۱۲ ثانیه ساخته می‌شود. نوار اختیاری، رویداد جاری و شماره فریم را بدون مکث به‌روزرسانی می‌کند.</li>' +
           '<li>برای پایان زودتر ضبط، دکمه «پایان ضبط» را در سربرگ بزنید. پس از پایان، موقعیت قبلی پخش، سرعت و وضعیت تکرار بازگردانده می‌شوند.</li>' +
         '</ul>' +
         '<h3>۶. کلیدهای میان‌بر</h3>' +
@@ -1126,7 +1122,7 @@ export async function boot(bytes) {
     dirty = false
   }
   function tick(now) {
-    if (playing && !win.open && !document.hidden && events.getAttribute('aria-expanded') !== 'true' && !(recording?.kind === 'gif' && recording.holdFramesRemaining > 0)) {
+    if (playing && !win.open && !document.hidden && events.getAttribute('aria-expanded') !== 'true' ) {
       if (last) {
         x.frame += min((now - last) * 0.06, 5) * rate
         show()
@@ -1142,23 +1138,14 @@ export async function boot(bytes) {
     }
     last = now
     if (dirty) draw()
-    if (recording && recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 14) {
-      if (recording.holdFramesRemaining > 0 && recording.holdFrame) {
-        recording.frames.push(recording.holdFrame)
-        recording.holdFramesRemaining--
-      } else {
-        recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
-        const eventShown = recording.includeOverlay && paintGifOverlay(recording, x.frame)
-        const frameData = recording.context.getImageData(0, 0, recording.width, recording.height).data
-        recording.frames.push(frameData)
-        recording.motionFrames++
-        if (eventShown) {
-          recording.holdFrame = frameData
-          recording.holdFramesRemaining = 6
-        } else recording.holdFrame = null
-      }
+    if (recording && recording.kind === 'gif' && now - recording.lastFrame >= 1000 / 18) {
+      recording.context.drawImage(canvas, 0, 0, recording.width, recording.height)
+      if (recording.includeOverlay) paintGifOverlay(recording, x.frame)
+      const frameData = recording.context.getImageData(0, 0, recording.width, recording.height).data
+      recording.frames.push(frameData)
+      recording.motionFrames++
       recording.lastFrame = now
-      if (recording.motionFrames >= 140) finishAnimationCapture(english ? 'GIF reached its 10-second motion limit.' : 'ضبط حرکت GIF به محدودیت ۱۰ ثانیه رسید.')
+      if (recording.motionFrames >= 216) finishAnimationCapture(english ? 'GIF reached its 12-second motion limit.' : 'ضبط حرکت GIF به محدودیت ۱۲ ثانیه رسید.')
     }
     requestAnimationFrame(tick)
   }
